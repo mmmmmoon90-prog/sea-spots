@@ -213,6 +213,10 @@ table.idx td,table.idx th{border-bottom:1px solid var(--line);padding:4px 5px;te
 .pin-in h3{font-size:15px;margin:22px 0 8px;color:var(--muted)}
 .pin-in p{font-size:14px;line-height:1.65;color:var(--muted);margin:4px 0 0}
 .shop-grid:has(.pcat){grid-template-columns:1fr}
+.ours>small{display:block;font-size:12px;color:var(--muted);margin:2px 0 8px}
+.ours-v{display:flex;gap:10px;align-items:center;padding:6px 0;text-decoration:none;color:inherit}
+.ours-v img{width:112px;height:63px;border-radius:8px;object-fit:cover;flex:none}
+.ours-v span{font-size:13.5px;font-weight:600;line-height:1.4}
 .pcat{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--panel)}
 .pcat h4{margin:0 0 8px;font-size:15px}
 .pcat h4 small{font-weight:500;color:var(--muted);font-size:12.5px}
@@ -489,6 +493,16 @@ const cpHref = k => CPP[k] && CPP[k][0] ? cpUrl(CPP[k][0].u) : "https://link.cou
 function prodRow(p) {
   return `<a class="prod" href="${cpUrl(p.u)}" target="_blank" rel="sponsored noopener"><img src="https://${esc(p.i)}" alt="" loading="lazy"><span><b>${esc(p.t)}</b><small>★ ${p.r.toFixed(1)} · 리뷰 ${p.c.toLocaleString()}</small></span></a>`;
 }
+const OURS = [
+  {v: "_Kw7ttPyPc8", t: "노지 차박이 2만원? 인천 무의도 실미도 난민촌의 현실", m: "실미유원지"},
+  {v: "Bb6M6qe6kq0", t: "인천 서해 첫 쭈꾸미 낚시! 둘이 14만원 쓰면 몇 마리?", m: "남항유어선"},
+  {v: "cef2NTaoNZY", t: "인생 첫 배낚시로 우럭 직접 잡아서 술먹기", m: "남항유어선"}
+];
+function oursHTML(s) {
+  const vs = OURS.filter(o => (s.name + " " + (s.aliases || "")).replace(/\s/g, "").includes(o.m));
+  if (!vs.length) return "";
+  return `<div class="sec ours"><b>직접 다녀온 영상</b><small>지구에 히구 채널</small>${vs.map(o => `<a class="ours-v" href="https://youtu.be/${o.v}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${o.v}/mqdefault.jpg" alt="" loading="lazy"><span>${esc(o.t)}</span></a>`).join("")}</div>`;
+}
 const SAFE = ["낚시 구명조끼", "갯바위 낚시화", "낚시 방한복", "물고기 계측자"];
 const SAFE_SUB = {"낚시 구명조끼": "방파제·갯바위 필수", "갯바위 낚시화": "테트라포드·갯바위 미끄럼 방지", "낚시 방한복": "겨울 밤낚시", "물고기 계측자": "금지체장 재는 줄자·스티커"};
 function gear(s) {
@@ -535,6 +549,7 @@ function detail(s) {
     ${idx}
     ${s.address ? `<div class="sec addr"><span>${esc(s.address)}</span><button type="button" data-copy>복사</button></div>` : ""}
     ${gear(s)}
+    ${oursHTML(s)}
     <p class="srcnote">장소 정보는 유튜브 낚시·차박 영상과 댓글에서 언급된 내용을 요약한 거예요. 현장 상황과 다를 수 있으니 출발 전에 확인하세요.</p>
     ${RANK_API && sidoOf(s) ? `<div class="rk"><b>지역 대항전</b><small>${esc(sidoOf(s))} 팀에 점수를 보태요 · 현장 2km 안에서만</small><div class="rk-b"><button type="button" data-rk="visit">🚩 오늘 다녀왔어요 <small>+1</small></button><button type="button" data-rk="catch">🎣 오늘 잡았어요 <small>+3</small></button></div><div class="rk-fish" hidden>${[...(s.species || []).slice(0, 8), "기타"].map(f => `<button type="button" data-fish="${esc(f)}">${esc(f)}</button>`).join("")}</div><div class="rk-msg" role="status"></div></div>` : ""}
     <div class="mine"><button class="visit" type="button"></button>
