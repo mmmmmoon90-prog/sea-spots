@@ -578,7 +578,10 @@ SPOTS.forEach((s, i) => {
   else s.marker.bindPopup(() => detail(s), {maxWidth: 340, autoPanPaddingTopLeft: [16, 16], autoPanPaddingBottomRight: [16, 16]});
   s.hay = [s.name, s.region, s.kind, s.aliases, ...(s.points || []).map(p => p.n + " " + p.d), ...s.species, ...s.view].join(" ").toLowerCase();
 });
-[...new Set(SPOTS.map(s => s.region.split(" ")[0]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko"))
+const SIDO_ORDER = ["서울","경기","인천","부산","전남","경남","경북","대구","충남","전북","충북","강원","대전","울산","제주","세종"];
+const sidoRank = s => { const i = SIDO_ORDER.findIndex(k => s.startsWith(k)); return i < 0 ? 99 : i; };
+const sidoCmp = (a, b) => sidoRank(a) - sidoRank(b) || a.localeCompare(b, "ko");
+[...new Set(SPOTS.map(s => s.region.split(" ")[0]).filter(Boolean))].sort(sidoCmp)
   .forEach(r => $("region").insertAdjacentHTML("beforeend", `<option>${esc(r)}</option>`));
 
 // ---------- 모바일: 위 검색창 높이, 아래 목록 시트 ----------
