@@ -762,11 +762,13 @@ function rulesHTML() {
   const d = todayMD();
   const now = REGS.filter(r => !r.soft && r.close && r.close.some(p => !p.re && inRange(d, p.f, p.t)));
   const groups = [...new Set(REGS.map(r => r.g))];
-  const per = r => !r.close ? (r.note ? `<small>${esc(r.note)}</small>` : "-") : r.note && r.close.length > 1 ? esc(r.note) : `${md(r.close[0].f)}~${md(r.close[0].t)}${r.note ? `<br><small>${esc(r.note)}</small>` : ""}`;
+  // 카테고리 안에서 금어기 시작일(1월→12월) 순. 지역별로 여러 기간이면 가장 이른 시작일, 금어기 없는 어종은 맨 아래
+  const closeKey = r => r.close ? Math.min(...r.close.map(p => p.f)) : 9999;
+  const per =r => !r.close ? (r.note ? `<small>${esc(r.note)}</small>` : "-") : r.note && r.close.length > 1 ? esc(r.note) : `${md(r.close[0].f)}~${md(r.close[0].t)}${r.note ? `<br><small>${esc(r.note)}</small>` : ""}`;
   return `<h2>금지체장·금어기</h2><p>이 크기 이하는 잡으면 바로 놓아줘야 하고, 금어기에는 잡으면 안 돼요. 낚시로 잡아도 똑같이 적용돼요.</p>
     <h3>오늘 금어기인 어종</h3><p class="rg-today">${now.length ? now.map(r => `<span class="rg-now">${esc(r.k)}</span>`).join(" ") : "오늘은 금어기인 주요 어종이 없어요. 낙지·문어·소라처럼 지역마다 다른 어종은 아래 표를 확인하세요."}</p>
     ${groups.map(g => `<h3>${esc(g)}</h3><div class="rg-wrap"><table class="rg-tbl"><thead><tr><th>어종</th><th>금지 크기</th><th>금어기</th></tr></thead><tbody>${
-      REGS.filter(r => r.g === g).map(r => `<tr><td><b>${esc(r.k)}</b></td><td>${r.size ? esc(r.size) : "-"}</td><td>${per(r)}</td></tr>`).join("")}</tbody></table></div>`).join("")}
+      REGS.filter(r => r.g === g).sort((a, b) => closeKey(a) - closeKey(b)).map(r => `<tr><td><b>${esc(r.k)}</b></td><td>${r.size ? esc(r.size) : "-"}</td><td>${per(r)}</td></tr>`).join("")}</tbody></table></div>`).join("")}
     <p class="cpfoot">수산자원관리법 시행령 별표 1·2와 해양수산부 고시(꽃게·고등어), 시·도 고시(낙지·참문어) 기준이에요 (해양수산부 2026.1.1 기준 안내). 길이는 전장(주둥이~꼬리지느러미 끝), 갈치는 항문장, 꽃게는 두흉갑장, 오징어는 외투장으로 재요. 규정은 바뀔 수 있으니 <a href="${REG_SRC}" target="_blank" rel="noopener">해양수산부 원문</a>도 확인하세요.</p>`;
 }
 // ---------- 하단 탭: 지도 / 조황 / 랭킹 / 규정 / 쇼핑 ----------
