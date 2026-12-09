@@ -1060,5 +1060,69 @@ setSheet("peek");
 map.fitBounds(KOREA, {paddingTopLeft: [0, MOBILE ? $("top").offsetHeight : 0], paddingBottomRight: [0, sheetShown()], animate: false});
 initStore().then(s => { store = s; refreshMine(); });
 </script>
+<!-- 바탕화면에 추가 안내 (2026-12-09) -->
+<style>
+#a2hs{position:fixed;left:12px;right:12px;bottom:calc(var(--tabh,0px) + 12px + env(safe-area-inset-bottom,0px));z-index:1000;max-width:440px;margin:0 auto;background:#fff;color:#11252e;border-radius:18px;box-shadow:0 12px 40px rgba(10,40,55,.28);padding:16px 16px 12px;transform:translateY(140%);opacity:0;transition:transform .35s ease,opacity .35s ease;font-size:15px;line-height:1.45}
+#a2hs.on{transform:none;opacity:1}
+#a2hs .a2-top{display:flex;gap:12px;align-items:center}
+#a2hs .a2-top img{width:48px;height:48px;border-radius:12px;flex:none}
+#a2hs .a2-t{font-weight:800;font-size:16px}
+#a2hs .a2-s{color:#5f7680;font-size:13px;margin-top:2px}
+#a2hs .a2-add{display:block;width:100%;margin-top:12px;border:0;border-radius:12px;background:#1673b5;color:#fff;font-weight:800;font-size:16px;padding:13px 0;cursor:pointer}
+#a2hs .a2-row{display:flex;justify-content:space-between;margin-top:8px}
+#a2hs .a2-row button{border:0;background:none;color:#5f7680;font-size:13px;padding:6px 4px;cursor:pointer}
+#a2hs .a2-guide{display:none;margin-top:12px;background:#eef4f6;border-radius:12px;padding:12px 14px;font-size:14px}
+#a2hs .a2-guide ol{margin:0;padding-left:20px}
+#a2hs .a2-guide li{margin:3px 0}
+#a2hs .a2-guide b{color:#1673b5}
+#a2hs.guide .a2-guide{display:block}
+#a2hs.guide .a2-add{display:none}
+</style>
+<div id="a2hs" role="dialog" aria-label="바탕화면에 추가" hidden>
+  <div class="a2-top"><img src="icon-192.png?v=2" alt=""><div><div class="a2-t">바탕화면에 추가하면 앱처럼 바로 열려요</div><div class="a2-s">다음부터 아이콘 한 번이면 지도가 열려요.</div></div></div>
+  <button class="a2-add" type="button">바탕화면에 추가</button>
+  <div class="a2-guide"></div>
+  <div class="a2-row"><button class="a2-later" type="button">다음에</button><button class="a2-never" type="button">다시 보지 않기</button></div>
+</div>
+<script>
+(function(){
+  var K='a2hs_v1', st={};
+  try{st=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
+  function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
+  var ua=navigator.userAgent||'';
+  var isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var isAndroid=/Android/i.test(ua);
+  var isSamsung=/SamsungBrowser/i.test(ua);
+  var inApp=/NAVER\(inapp|KAKAOTALK|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp/i.test(ua);
+  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  var deferred=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
+  window.addEventListener('appinstalled',function(){st.never=1;save();hide();});
+  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+  if(standalone||st.never||(st.later&&Date.now()<st.later)||!(isIOS||isAndroid))return;
+  var box=document.getElementById('a2hs'); if(!box)return;
+  var guide=box.querySelector('.a2-guide');
+  function hide(){box.classList.remove('on');setTimeout(function(){box.hidden=true;},400);}
+  function show(html){guide.innerHTML=html;box.classList.add('guide');}
+  box.querySelector('.a2-later').onclick=function(){st.later=Date.now()+7*864e5;save();hide();};
+  box.querySelector('.a2-never').onclick=function(){st.never=1;save();hide();};
+  box.querySelector('.a2-add').onclick=function(){
+    if(deferred){deferred.prompt();deferred.userChoice.then(function(r){if(r&&r.outcome==='accepted'){st.never=1;save();}hide();});deferred=null;return;}
+    if(inApp){
+      if(isAndroid){
+        show('<ol><li>지금은 앱 안의 브라우저라 추가가 안 돼요.</li><li>크롬이 열리면 <b>바탕화면에 추가</b>를 한 번 더 눌러 주세요.</li><li>크롬이 안 열리면 오른쪽 위 <b>⋮</b> → <b>다른 브라우저로 열기</b></li></ol>');
+        location.href='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end';
+      }else{
+        show('<ol><li>지금은 앱 안의 브라우저라 추가가 안 돼요.</li><li>화면의 <b>⋯</b> 메뉴 → <b>Safari로 열기</b></li><li>Safari에서 <b>바탕화면에 추가</b>를 한 번 더 눌러 주세요.</li></ol>');
+      }
+      return;
+    }
+    if(isIOS){show('<ol><li>Safari의 <b>공유 버튼</b>(네모에 위 화살표)을 눌러요. 안 보이면 <b>⋯</b> 메뉴 안에 있어요.</li><li><b>홈 화면에 추가</b>를 눌러요.</li><li>오른쪽 위 <b>추가</b>를 누르면 끝!</li></ol>');return;}
+    if(isSamsung){show('<ol><li>아래쪽 <b>≡</b> 메뉴를 눌러요.</li><li><b>현재 페이지 추가</b> → <b>홈 화면</b>을 눌러요.</li></ol>');return;}
+    show('<ol><li>오른쪽 위 <b>⋮</b> 메뉴를 눌러요.</li><li><b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 눌러요.</li><li><b>설치</b> 또는 <b>추가</b>를 누르면 끝!</li></ol>');
+  };
+  setTimeout(function(){box.hidden=false;requestAnimationFrame(function(){requestAnimationFrame(function(){box.classList.add('on');});});},3000);
+})();
+</script>
 </body>
 </html>
