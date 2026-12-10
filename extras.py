@@ -27,6 +27,10 @@ PROV = {"충남", "충북", "전남", "전북", "경남", "경북", "인천", "�
         "충청남도", "전라남도", "전라북도", "경상남도", "경상북도", "강원도", "경기도"}
 
 
+# 리포트에 틀리게 적힌 지명 바로잡기 (2026-12-10: 미조는 하동이 아니라 남해군)
+AREA_FIX = {"하동 미조": "남해 미조"}
+
+
 def today_kst():
     return time.strftime("%Y-%m-%d", time.gmtime(time.time() + 9 * 3600))
 
@@ -56,8 +60,10 @@ def apply_featured(spots, data_dir):
 
 def _area(loc):
     loc = re.sub(r"\([^)]*\)", " ", loc)
+    loc = re.sub(r"[()\[\]]", " ", loc)  # 짝 안 맞는 괄호 조각 제거 (2026-12-10)
     words = [w for w in loc.split() if w not in PROV and not re.search(r"(호|미상|추정|선상|워킹|포인트|일대|인근)$", w)]
-    return " ".join(words[:2])
+    area = " ".join(words[:2])
+    return AREA_FIX.get(area, area)
 
 
 def parse_choh(md):
@@ -85,7 +91,7 @@ def parse_choh(md):
         m = re.match(r"-\s*\*\*(.+?)\*\*\s*언급\s*(\d+)건\s*·\s*점수\s*(-?\d+)\s*·\s*(.*)", line)
         if m and cur is not None:
             areas = []
-            for loc in m.group(4).split(","):
+            for loc in re.split(r"[,/]", re.sub(r"\([^)]*\)", " ", m.group(4))):  # 괄호 안 쉼표로 잘못 나뉘던 것 고침 (2026-12-10)
                 a = _area(loc)
                 if a and a not in areas:
                     areas.append(a)
