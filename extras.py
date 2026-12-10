@@ -28,7 +28,8 @@ PROV = {"충남", "충북", "전남", "전북", "경남", "경북", "인천", "�
 
 
 # 리포트에 틀리게 적힌 지명 바로잡기 (2026-12-10: 미조는 하동이 아니라 남해군)
-AREA_FIX = {"하동 미조": "남해 미조"}
+AREA_FIX = {"하동 미조": "남해 미조", "애월항 뉴홀리데이": "애월항"}
+FISH_FIX = {"쭈꾸미": "주꾸미"}
 
 
 def today_kst():
@@ -93,9 +94,26 @@ def parse_choh(md):
             areas = []
             for loc in re.split(r"[,/]", re.sub(r"\([^)]*\)", " ", m.group(4))):  # 괄호 안 쉼표로 잘못 나뉘던 것 고침 (2026-12-10)
                 a = _area(loc)
-                if a and a not in areas:
+                if a and a not in areas and "민물" not in a:
                     areas.append(a)
             cur["top"].append({"f": m.group(1).strip(), "n": int(m.group(2)), "score": int(m.group(3)), "areas": areas[:3]})
+    for s in seas:  # 같은 어종 다른 표기(쭈꾸미/주꾸미) 합치기 (2026-12-10)
+        merged = {}
+        for t in s["top"]:
+            t["f"] = FISH_FIX.get(t["f"], t["f"])
+            m0 = merged.get(t["f"])
+            if m0 is None:
+                merged[t["f"]] = t
+                continue
+            m0["n"] += t["n"]
+            m0["score"] += t["score"]
+            for a in t["areas"]:
+                if a not in m0["areas"]:
+                    m0["areas"].append(a)
+            m0["areas"] = m0["areas"][:3]
+            if t.get("cases"):
+                m0.setdefault("cases", []).extend(t["cases"])
+        s["top"] = sorted(merged.values(), key=lambda x: -x["score"])
     for s in seas:
         s["top"] = [t for t in s["top"] if t["score"] > 0 and (t["n"] >= 2 or t.get("cases"))][:6]
     return {"date": head.group(1), "note": head.group(2), "seas": seas}
