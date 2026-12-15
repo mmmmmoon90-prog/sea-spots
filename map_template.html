@@ -1096,18 +1096,22 @@ initStore().then(s => { store = s; refreshMine(); });
   var inApp=/NAVER\(inapp|KAKAOTALK|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp/i.test(ua);
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   var deferred=null;
+  var dev=isIOS?'아이폰':isAndroid?(isSamsung?'삼성':'안드로이드'):'PC';
+  function T(n){var i=0;(function go(){if(window.goatcounter&&goatcounter.count&&typeof track==='function'){track(n)}else if(i++<20){setTimeout(go,500)}})();}
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
-  window.addEventListener('appinstalled',function(){st.never=1;save();hide();});
+  window.addEventListener('appinstalled',function(){T('홈추가-설치 완료 '+dev);st.never=1;save();hide();});
   if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+  if(standalone){T('홈화면 아이콘으로 열기 '+dev);}
   if(standalone||st.never||(st.later&&Date.now()<st.later)||!(isIOS||isAndroid))return;
   var box=document.getElementById('a2hs'); if(!box)return;
   var guide=box.querySelector('.a2-guide');
   function hide(){box.classList.remove('on');setTimeout(function(){box.hidden=true;},400);}
   function show(html){guide.innerHTML=html;box.classList.add('guide');}
-  box.querySelector('.a2-later').onclick=function(){st.later=Date.now()+7*864e5;save();hide();};
-  box.querySelector('.a2-never').onclick=function(){st.never=1;save();hide();};
+  box.querySelector('.a2-later').onclick=function(){T('홈추가-다음에 '+dev);st.later=Date.now()+7*864e5;save();hide();};
+  box.querySelector('.a2-never').onclick=function(){T('홈추가-다시 보지 않기 '+dev);st.never=1;save();hide();};
   box.querySelector('.a2-add').onclick=function(){
-    if(deferred){deferred.prompt();deferred.userChoice.then(function(r){if(r&&r.outcome==='accepted'){st.never=1;save();}hide();});deferred=null;return;}
+    T('홈추가-버튼 '+(deferred?'설치창 '+dev:inApp?'앱 안 브라우저 '+dev:dev));
+    if(deferred){deferred.prompt();deferred.userChoice.then(function(r){if(r&&r.outcome==='accepted'){st.never=1;save();T('홈추가-설치 수락 '+dev);}hide();});deferred=null;return;}
     if(inApp){
       if(isAndroid){
         show('<ol><li>지금은 앱 안의 브라우저라 추가가 안 돼요.</li><li>크롬이 열리면 <b>바탕화면에 추가</b>를 한 번 더 눌러 주세요.</li><li>크롬이 안 열리면 오른쪽 위 <b>⋮</b> → <b>다른 브라우저로 열기</b></li></ol>');
@@ -1121,7 +1125,7 @@ initStore().then(s => { store = s; refreshMine(); });
     if(isSamsung){show('<ol><li>아래쪽 <b>≡</b> 메뉴를 눌러요.</li><li><b>현재 페이지 추가</b> → <b>홈 화면</b>을 눌러요.</li></ol>');return;}
     show('<ol><li>오른쪽 위 <b>⋮</b> 메뉴를 눌러요.</li><li><b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 눌러요.</li><li><b>설치</b> 또는 <b>추가</b>를 누르면 끝!</li></ol>');
   };
-  setTimeout(function(){box.hidden=false;requestAnimationFrame(function(){requestAnimationFrame(function(){box.classList.add('on');});});},3000);
+  setTimeout(function(){T('홈추가-안내 뜸 '+dev);box.hidden=false;requestAnimationFrame(function(){requestAnimationFrame(function(){box.classList.add('on');});});},3000);
 })();
 </script>
 </body>
