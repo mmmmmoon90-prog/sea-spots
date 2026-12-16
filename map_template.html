@@ -320,7 +320,7 @@ table.idx td,table.idx th{border-bottom:1px solid var(--line);padding:4px 5px;te
     </div>
     <div class="chips" id="chips">
       <select id="fishsel" aria-label="어종으로 찾기"><option value="">🐟 어종 전체</option></select>
-      <button class="chip featc" data-g="opt" data-v="feat" id="featChip" hidden>⭐ 이번 주 추천</button>
+      <button class="chip featc" data-g="opt" data-v="feat" id="featChip" hidden><i class="st">★</i> 이번 주 추천</button>
       <button class="chip" data-g="opt" data-v="fish">🎣 낚시</button>
       <button class="chip" data-g="opt" data-v="camp">🚐 차박</button>
       <button class="chip" data-g="opt" data-v="good">👍 후기 좋음</button>
@@ -437,7 +437,7 @@ const featLayer = L.layerGroup().addTo(map);
 const zcls = () => map.getContainer().classList.toggle("zlow", map.getZoom() < 9); map.on("zoomend", zcls); zcls();
 const showOnMap = (s, cb) => { if (s.feat) { map.setView([s.lat, s.lon], Math.max(map.getZoom(), 12)); setTimeout(cb, 250); } else cluster.zoomToShowLayer(s.marker, cb); };
 const pinIcon = s => s.feat ? L.divIcon({className: "fpin", iconSize: [36, 36], iconAnchor: [18, 36], popupAnchor: [0, -36],
-  html: `<div class="pin feat${mineOf(s).visited ? " done" : ""}${s.id === selId ? " sel" : ""}"><b>⭐</b></div><span class="plabel${/캠낚/.test(s.feat) ? " pl-sub" : ""}">${esc(s.name)}</span>`}) : L.divIcon({className: "", iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -30],
+  html: `<div class="pin feat${mineOf(s).visited ? " done" : ""}${s.id === selId ? " sel" : ""}"><b class="st">★</b></div><span class="plabel${/캠낚/.test(s.feat) ? " pl-sub" : ""}">${esc(s.name)}</span>`}) : L.divIcon({className: "", iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -30],
   html: `<div class="pin ${cls(s)}${mineOf(s).visited ? " done" : ""}${s.id === selId ? " sel" : ""}"><b>${s.fishing && s.chabak ? "★" : s.fishing ? "🎣" : "🚐"}</b></div>`});
 const hasToilet = s => ["yes", "near"].includes(s.fac.toilet);
 
@@ -529,7 +529,7 @@ function detail(s) {
     <div class="idxwrap"><table class="idx"><tr><th>날짜</th><th></th><th>어종</th><th>낚시</th><th>물때</th></tr>${
       s.index.rows.slice(0, 10).map(r => `<tr><td>${esc(String(r.date || "").slice(5).replace("-", "/"))}</td><td>${esc(r.noon || "")}</td><td>${esc(r.fish || "")}</td><td class="lv ${lvCls(r.index)}">${esc(lvTxt(r.index))}</td><td>${esc(r.tide || "")}</td></tr>`).join("")
     }</table></div></div>` : "";
-  el.innerHTML = `${s.feat ? `<span class="tag tfeat">⭐ ${esc(s.feat)}</span>` : ""}<h3>${esc(s.name)}</h3>
+  el.innerHTML = `${s.feat ? `<span class="tag tfeat"><i class="st">★</i> ${esc(s.feat)}</span>` : ""}<h3>${esc(s.name)}</h3>
     <div>${s.fishing ? '<span class="tag tf">낚시</span>' : ""}${s.chabak ? '<span class="tag tc">차박</span>' : ""}<span class="meta">${esc(s.region)} · ${esc(s.kind)}${d != null ? ` · <b style="color:var(--me)">${fmtKm(d)}</b>` : ""}</span></div>
     <div class="acts">
       <a class="act main" href="${esc(L_.route)}" target="_blank" rel="noopener"><span>🧭</span>길찾기</a>
@@ -885,7 +885,7 @@ function render(redraw) {
   $("count").textContent = `${shown.length.toLocaleString()}곳` + (done ? ` · 가본 곳 ${done}` : "");
   $("list").innerHTML = fishCard(shown) + shown.slice(0, 300).map(s => `<button type="button" class="item${s.id === selId ? " on" : ""}" data-id="${s.id}">
     <div class="hd"><span class="name">${esc(s.name)} ${mineOf(s).visited ? '<span class="tag td">✓</span>' : ""}</span><span class="km">${fmtKm(distKm(s))}</span></div>
-    <div class="meta">${s.feat ? `<span class="tag tfeat">⭐ ${esc(s.feat)}</span>` : ""}${s.fishing ? '<span class="tag tf">낚시</span>' : ""}${s.chabak ? '<span class="tag tc">차박</span>' : ""}${esc(s.region)} · ${esc(s.kind)}</div>
+    <div class="meta">${s.feat ? `<span class="tag tfeat"><i class="st">★</i> ${esc(s.feat)}</span>` : ""}${s.fishing ? '<span class="tag tf">낚시</span>' : ""}${s.chabak ? '<span class="tag tc">차박</span>' : ""}${esc(s.region)} · ${esc(s.kind)}</div>
     <div class="icons">${hasToilet(s) ? "🚻 " : ""}${s.fac.water === "yes" ? "🚰 " : ""}${s.fac.free === "yes" ? "무료 " : ""}${s.good ? `👍${s.good} ` : ""}${s.bad ? `👎${s.bad} ` : ""}${s.today ? `<span class="lv ${lvCls(s.today.index)}">🎣 오늘 ${esc(lvTxt(s.today.index))}</span> ` : ""}${fishLine(s)}</div>
     ${mineOf(s).memo ? `<div class="memo-line">📝 ${esc(mineOf(s).memo)}</div>` : ""}</button>`).join("")
     + (shown.length > 300 ? `<p style="padding:14px 18px;color:var(--muted);font-size:13px">300곳까지 보여줘요. 검색이나 필터로 좁혀 보세요.</p>` : "")
@@ -1077,6 +1077,94 @@ initStore().then(s => { store = s; refreshMine(); });
 #a2hs .a2-guide b{color:#1673b5}
 #a2hs.guide .a2-guide{display:block}
 #a2hs.guide .a2-add{display:none}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>:root{--bg:#eaf5fd; --panel:#ffffff; --ink:#0b2545; --muted:#5d7790; --line:#d3e6f4; --chip:#e2f1fc; --fish:#1f8fe0; --camp:#ff8a3d; --both:#7c5cff; --me:#1f8fe0; --ok:#16a36b; --ok-bg:#e0f5ec; --warn:#e5484d; --warn-bg:#fdecec; --feat:#ffd23f; --feat-ink:#0b2545; --c1:#6cc6f2; --c2:#1f78d0; --shadow:0 10px 30px rgba(16,60,110,.16);}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--bg:#0a1626; --panel:#102036; --ink:#eaf4ff; --muted:#8fa8c2; --line:#21385a; --chip:#17304d; --fish:#4fb0f5; --camp:#ffa266; --both:#a28cff; --me:#4fb0f5; --ok:#3fcf8e; --ok-bg:#15332a; --warn:#ff7a72; --warn-bg:#3a1f1f; --feat:#ffd84f; --feat-ink:#0b2545; --c1:#4fb0f5; --c2:#1f6fc4; --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0a1626; --panel:#102036; --ink:#eaf4ff; --muted:#8fa8c2; --line:#21385a; --chip:#17304d; --fish:#4fb0f5; --camp:#ffa266; --both:#a28cff; --me:#4fb0f5; --ok:#3fcf8e; --ok-bg:#15332a; --warn:#ff7a72; --warn-bg:#3a1f1f; --feat:#ffd84f; --feat-ink:#0b2545; --c1:#4fb0f5; --c2:#1f6fc4; --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark;}
+
+/* ===== 귀여운 테마 공통 (2026-12-16) ===== */
+.name,#count,.tab,.marker-cluster div,.pop h3,.cp-rank,.cp-main>b,.pin-in h2,.rk>b,.rk-n,.plabel,.act,.shop-item b{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400}
+.name{font-size:17px;letter-spacing:-.01em}
+#count{font-size:17px}
+.tab{font-size:12.5px}
+.tab.on{color:var(--me)}
+.pin-in h2{font-size:22px}
+.chip{border-radius:999px;font-weight:700}
+.chip.on{background:var(--me);border-color:var(--me);color:#fff}
+.chip.featc{background:var(--feat);color:var(--feat-ink);border-color:var(--feat)}
+.chip.featc.on{background:var(--feat-ink);color:var(--feat);border-color:var(--feat-ink)}
+.tfeat{background:var(--feat);color:var(--feat-ink)}
+#fishsel{border-radius:999px;border-color:var(--me);color:var(--me)}
+#fishsel.on{background:var(--me);color:#fff}
+.sort{border-radius:999px}
+.sort.on{border-color:var(--me);color:var(--me)}
+.sbox,select{border-radius:999px}
+.act{border-radius:16px}
+.act.main{background:var(--me);border-color:var(--me)}
+@media (max-width:760px){#side,#detail{border-radius:26px 26px 0 0}#grab i,#dhead i{background:var(--me);opacity:.35}}
+/* 핀: 동그란 물방울 */
+.pin{border-radius:50%;transform:none;border:2.5px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.pin b{transform:none}
+.pin.feat{background:var(--feat);color:var(--feat-ink);border:3px solid var(--feat-ink)}
+.st{font-style:normal;color:var(--feat-ink)}
+.pin.feat b{font-size:19px;line-height:1}
+.chip.featc.on .st{color:var(--feat)}
+.pin.done::after{transform:none}
+.pin.sel{outline:3px solid var(--me);outline-offset:2px}
+.fpin .plabel{background:var(--feat-ink);color:var(--feat);font-size:12.5px;padding:3px 9px}
+.marker-cluster div{background:linear-gradient(160deg,var(--c1),var(--c2));color:#fff;border:3px solid #fff;font-size:14px;padding-top:2px}
+.cp-rank{color:var(--me)}
+.cp-season>b{color:var(--me)}
+.rk-bar i{background:var(--me)}
+/* 버튼 안 글자 간격 맞춤 (2026-12-16 픽셀로 재서 보정) */
+#region,#fishsel{-webkit-appearance:none;appearance:none;background-repeat:no-repeat;background-position:right 14px center;background-size:10px 6px;padding-left:14px;padding-right:32px}
+#region{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235d7790' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#fishsel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231f8fe0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#fishsel.on{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.tag,#dbody .tag{display:inline-block;box-sizing:border-box;height:18px;line-height:16px;padding:1px 7px}
+.act{padding-top:9px;padding-bottom:4px}
+.fc{padding:7px 11px 5px}
+.fc.plain{padding-top:8px;padding-bottom:4px}
+.pcat{padding-bottom:7px}
+#region{padding-top:0;padding-bottom:2px}
+#dclose{padding:3px 0 0}
+#repFab{padding-top:1px}
+.cp-row{padding-top:13px;padding-bottom:11px}
+/* 요소 사이 간격 (2026-12-16 잉크 기준: 묶음 안 8, 묶음 사이 16) */
+.pop>.tfeat{margin-bottom:6px}
+.pop h3{margin-bottom:0}
+.pop h3+div{margin-top:0;line-height:18px}
+.pop .acts{margin:14px 0 0}
+.pop .sec{margin-top:6px}
+.pop .acts+.sec{margin-top:12px}
+.pop .sec>b{margin-bottom:2px}
+.pop .fishchips{margin-top:4px}
+.pop .sec.warn{margin-bottom:12px}
+.pop .sec.fac>b{margin-bottom:4px}
+.pop .sec.fac{margin-bottom:8px}
+/* 여백 통일: 화면 양옆 16, 줄마다 위아래 같게 */
+.chip{padding-top:7px;padding-bottom:9px}
+#fishsel{padding-top:7px;padding-bottom:9px}
+.sort{padding-top:4px;padding-bottom:6px}
+@media (max-width:760px){
+  #top{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .chips{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;scroll-padding:0 16px}
+  .chips::after{content:"";flex:none;width:10px}
+  #fishsel{left:16px}
+  .tab{padding-top:5px;padding-bottom:2px}
+  #sortbar{padding-top:6px}
+  #dclose{right:2px}
+  #repFab{right:16px}
+}
+#choh{padding-left:16px;padding-right:16px}
+.pin-in{padding-left:16px;padding-right:16px}
+/* 탭 화면(조황·랭킹·규정·쇼핑) 요소 사이 간격: 제목→설명 10, 설명→소제목 24, 소제목→내용 10~12 */
+.pin-in h2{margin-bottom:-1px}
+.pin-in h2+p{margin-top:0}
+.pin-in h3{margin-top:20px}
+.pin-in p+h3{margin-top:15px}
+#rules .rg-wrap{margin-top:-8px}
 </style>
 <div id="a2hs" role="dialog" aria-label="바탕화면에 추가" hidden>
   <div class="a2-top"><img src="icon-192.png?v=6" alt=""><div><div class="a2-t">바탕화면에 추가하면 앱처럼 바로 열려요</div><div class="a2-s">다음부터 아이콘 한 번이면 지도가 열려요.</div></div></div>
