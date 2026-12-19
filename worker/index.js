@@ -165,7 +165,7 @@ export class Board extends DurableObject {
 
 // 사진 확인: 낚시·물고기 사진인지, 부적절한 사진이 아닌지 (사람 얼굴은 막지 않음 — 사용자 2026-12-19)
 async function checkPhoto(env, b64) {
-  if (!env.ANTHROPIC_API_KEY) return { ok: false, reason: "check" };
+  if (!env.ANTHROPIC_API_KEY) return { ok: false, reason: "check", err: "키 없음" };
   const prompt = `바다낚시 지도의 '오늘 잡았어요' 인증 사진이야. 아래 기준으로 판단해서 JSON 한 줄만 답해.
 허용: 잡은 물고기·오징어·문어·조개 같은 수산물, 낚시 장면(낚싯대·채비·바다·갯바위·배 위), 물고기를 든 사람(얼굴이 나와도 허용), 손질 중인 물고기.
 거부: 성적인 사진·노출, 잔인하거나 혐오스러운 사진(일반적인 물고기 손질·피는 허용), 낚시·바다와 상관없는 사진(셀카만, 음식점 음식, 풍경 없는 실내, 화면 캡처), 광고·전화번호·QR코드·글자 위주 이미지, 신분증·차량 번호판이 크게 보이는 사진.
@@ -182,14 +182,18 @@ async function checkPhoto(env, b64) {
         ] }],
       }),
     });
-    if (!r.ok) return { ok: false, reason: "check" };
+    if (!r.ok) {
+      let e = "";
+      try { const ej = await r.json(); e = (ej.error && (ej.error.type + ": " + ej.error.message)) || ""; } catch {}
+      return { ok: false, reason: "check", code: r.status, err: String(e).slice(0, 160) };
+    }
     const j = await r.json();
     const t = (j.content || []).map((c) => c.text || "").join("");
     const m = t.match(/\{[^{}]*\}/);
     const v = m ? JSON.parse(m[0]) : null;
     if (!v || typeof v.ok !== "boolean") return { ok: false, reason: "check" };
     return v.ok ? { ok: true } : { ok: false, reason: "reject", why: String(v.why || "off") };
-  } catch { return { ok: false, reason: "check" }; }
+  } catch (e) { return { ok: false, reason: "check", err: "연결 실패" }; }
 }
 
 function b64bytes(b64) {
