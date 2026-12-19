@@ -116,7 +116,7 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:
 .leaflet-popup-content-wrapper{background:var(--panel);color:var(--ink);border-radius:14px;box-shadow:var(--shadow)}
 .leaflet-popup-tip{background:var(--panel)}
 .leaflet-popup-content{margin:14px 16px;font-family:inherit;width:300px!important;max-height:62vh;overflow:auto}
-#locate{position:absolute;right:12px;top:calc(var(--top) + 10px);z-index:4;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);font-size:20px;cursor:pointer;display:grid;place-items:center}
+#locate{position:fixed;right:18px;bottom:86px;z-index:6;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);box-shadow:var(--shadow);cursor:pointer;display:grid;place-items:center;padding:0}
 #locate.on{color:var(--me);border-color:var(--me)}
 #locate.busy{opacity:.6}
 #app{position:relative}
@@ -155,6 +155,14 @@ table.idx td,table.idx th{border-bottom:1px solid var(--line);padding:4px 5px;te
 .rk-fish{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .rk-fish button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--ok);color:var(--ok);background:transparent;border-radius:999px;padding:6px 12px;cursor:pointer}
 .rk-fish button:disabled{opacity:.5}
+.rk-fish{flex-direction:column;gap:10px}
+.rk-fish[hidden]{display:none}
+.rk-in{display:flex;gap:8px}
+.rk-in input{flex:1;min-width:0;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);color:var(--ink)}
+.rk-in input:focus{outline:none;border-color:var(--ok)}
+.rk-in button{flex:none;font:inherit;font-size:14px;font-weight:700;border:0;border-radius:12px;padding:0 16px;background:var(--ok);color:#fff;cursor:pointer}
+.rk-sug{display:flex;flex-wrap:wrap;gap:6px}
+.rk-sug small{flex-basis:100%;font-size:12.5px;color:var(--muted)}
 .rk-catch{display:flex;flex-wrap:wrap;gap:6px}
 .rk-catch span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
 #rankBox{margin-bottom:22px}
@@ -255,6 +263,7 @@ table.idx td,table.idx th{border-bottom:1px solid var(--line);padding:4px 5px;te
     transition:transform .3s cubic-bezier(.2,.8,.2,1);will-change:transform;z-index:5}
   #side.drag{transition:none}
   #repFab{position:absolute;right:12px;top:-60px;bottom:auto;width:48px;height:48px}
+  #locate{position:absolute;right:12px;top:-118px;bottom:auto;width:48px;height:48px}
   #side.away{transform:translateY(calc(100% + var(--tabh)))}
   #grab{display:flex;justify-content:center;padding:9px 0 3px;touch-action:none;cursor:grab;border:0;background:none;width:100%}
   #grab i{display:block;width:44px;height:5px;border-radius:5px;background:var(--muted);opacity:.45}
@@ -339,6 +348,7 @@ table.idx td,table.idx th{border-bottom:1px solid var(--line);padding:4px 5px;te
     <div class="note" id="storeNote" hidden></div>
     <details id="choh" hidden></details>
     <div id="list"></div>
+    <button id="locate" type="button" aria-label="내 위치로 이동" title="내 위치로 이동"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
     <button id="repFab" type="button" aria-label="장소 제보하기" title="장소 제보하기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
   </aside>
   <div id="map"></div>
@@ -551,7 +561,7 @@ function detail(s) {
     ${gear(s)}
     ${oursHTML(s)}
     <p class="srcnote">장소 정보는 유튜브 낚시·차박 영상과 댓글에서 언급된 내용을 요약한 거예요. 현장 상황과 다를 수 있으니 출발 전에 확인하세요.</p>
-    ${RANK_API && sidoOf(s) ? `<div class="rk"><b>지역 대항전</b><small>${esc(sidoOf(s))} 팀에 점수를 보태요 · 현장 2km 안에서만</small><div class="rk-b"><button type="button" data-rk="visit">🚩 오늘 다녀왔어요 <small>+1</small></button><button type="button" data-rk="catch">🎣 오늘 잡았어요 <small>+3</small></button></div><div class="rk-fish" hidden>${[...(s.species || []).slice(0, 8), "기타"].map(f => `<button type="button" data-fish="${esc(f)}">${esc(f)}</button>`).join("")}</div><div class="rk-msg" role="status"></div></div>` : ""}
+    ${RANK_API && sidoOf(s) ? `<div class="rk"><b>지역 대항전</b><small>${esc(sidoOf(s))} 팀에 점수를 보태요 · 현장 2km 안에서만</small><div class="rk-b"><button type="button" data-rk="visit">🚩 오늘 다녀왔어요 <small>+1</small></button><button type="button" data-rk="catch">🎣 오늘 잡았어요 <small>+3</small></button></div><div class="rk-fish" hidden><form class="rk-in"><input type="text" maxlength="10" placeholder="물고기 이름 (예: 우럭)" enterkeyhint="send" autocomplete="off" aria-label="잡은 물고기 이름"><button type="submit">보내기</button></form>${(s.species || []).length ? `<div class="rk-sug"><small>여기서 자주 잡히는 어종</small>${s.species.slice(0, 8).map(f => `<button type="button" data-fish="${esc(f)}">${esc(f)}</button>`).join("")}</div>` : ""}</div><div class="rk-msg" role="status"></div></div>` : ""}
     <div class="mine"><button class="visit" type="button"></button>
       <textarea placeholder="메모·후기 (예: 우럭 5마리, 화장실 깨끗함, 주말엔 자리 없음)" maxlength="1000"></textarea><div class="saved"></div></div>`;
   el.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copyText(s.address || s.name));
@@ -564,10 +574,17 @@ function detail(s) {
   ta.onblur = flush;
   const rkMsg = el.querySelector(".rk-msg"), rkFish = el.querySelector(".rk-fish");
   el.querySelectorAll("[data-rk]").forEach(b => b.onclick = () => {
-    if (b.dataset.rk === "catch") { rkFish.hidden = !rkFish.hidden; rkMsg.textContent = rkFish.hidden ? "" : "무슨 어종을 잡았나요?"; return; }
+    if (b.dataset.rk === "catch") { rkFish.hidden = !rkFish.hidden; rkMsg.textContent = rkFish.hidden ? "" : "잡은 물고기 이름을 적고 보내기를 눌러 주세요."; if (!rkFish.hidden) rkIn.focus(); return; }
     rankCheckin(s, "visit", rkMsg, b);
   });
-  el.querySelectorAll("[data-fish]").forEach(b => b.onclick = () => rankCheckin(s, "catch", rkMsg, b, b.dataset.fish, rkFish));
+  const rkForm = el.querySelector(".rk-in"), rkIn = rkForm && rkForm.querySelector("input");
+  el.querySelectorAll("[data-fish]").forEach(b => b.onclick = () => { rkIn.value = b.dataset.fish; rkIn.focus(); });
+  if (rkForm) rkForm.onsubmit = e => {
+    e.preventDefault();
+    const f = rkIn.value.replace(/[^가-힣ㄱ-ㅎa-zA-Z0-9]/g, "").slice(0, 10);
+    if (!f) { rkMsg.textContent = "물고기 이름을 적어 주세요."; rkIn.focus(); return; }
+    rkIn.blur(); rankCheckin(s, "catch", rkMsg, rkForm.querySelector("button"), f, rkFish);
+  };
   return el;
 }
 
@@ -783,6 +800,7 @@ function showPanel(p) {
   if (p === "report") loadRank(true).then(renderRank);
   paintTabs();
 }
+$("locate").onclick = () => locate(false, true);
 $("repFab").onclick = () => { track("제보 버튼"); showPanel(panel === "repp" ? null : "repp"); };
 $("tabs").addEventListener("click", e => {
   const b = e.target.closest(".tab"); if (!b) return;
@@ -1033,7 +1051,7 @@ $("qx").onclick = () => { q.value = ""; $("qx").hidden = true; render(true); if 
 $("region").addEventListener("change", () => render(true));
 
 // ---------- 내 위치 ----------
-function locate(sortNear) {
+function locate(sortNear, moveOnly) {
   if (!navigator.geolocation) { toast("이 브라우저는 위치를 지원하지 않아요"); return; }
   const btn = $("locate"); btn.classList.add("busy");
   navigator.geolocation.getCurrentPosition(p => {
@@ -1041,6 +1059,13 @@ function locate(sortNear) {
     me = {lat: p.coords.latitude, lon: p.coords.longitude};
     if (!meMarker) meMarker = L.marker([me.lat, me.lon], {icon: L.divIcon({className: "", html: '<div class="me"></div>', iconSize: [18, 18], iconAnchor: [9, 9]}), interactive: false, zIndexOffset: 1000}).addTo(map);
     else meMarker.setLatLng([me.lat, me.lon]);
+    if (moveOnly) {
+      if (detailOn) closeDetail();
+      if (MOBILE) setSheet("peek");
+      map.setView([me.lat, me.lon], 12, {animate: true});
+      if (state.sort !== "near") setSort("near"); else render(false);
+      return;
+    }
     if (sortNear || state.sort !== "near") setSort("near");
     if (detailOn) closeDetail();
     render(false);
@@ -1122,6 +1147,7 @@ initStore().then(s => { store = s; refreshMine(); });
 #region{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235d7790' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 #fishsel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231f8fe0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 #fishsel.on{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#fishsel.on{background-repeat:no-repeat;background-position:right 14px center;background-size:10px 6px}
 .tag,#dbody .tag{display:inline-block;box-sizing:border-box;height:18px;line-height:16px;padding:1px 7px}
 .act{padding-top:9px;padding-bottom:4px}
 .fc{padding:7px 11px 5px}
@@ -1156,6 +1182,7 @@ initStore().then(s => { store = s; refreshMine(); });
   #sortbar{padding-top:6px}
   #dclose{right:2px}
   #repFab{right:16px}
+  #locate{right:16px}
 }
 #choh{padding-left:16px;padding-right:16px}
 .pin-in{padding-left:16px;padding-right:16px}
