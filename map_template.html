@@ -161,8 +161,33 @@ table.idx td,table.idx th{border-bottom:1px solid var(--line);padding:4px 5px;te
 .rk-in input{flex:1;min-width:0;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);color:var(--ink)}
 .rk-in input:focus{outline:none;border-color:var(--ok)}
 .rk-in button{flex:none;font:inherit;font-size:14px;font-weight:700;border:0;border-radius:12px;padding:0 16px;background:var(--ok);color:#fff;cursor:pointer}
-.rk-sug{display:flex;flex-wrap:wrap;gap:6px}
-.rk-sug small{flex-basis:100%;font-size:12.5px;color:var(--muted)}
+.rk-ph{display:flex;flex-direction:column;gap:8px}
+.rk-pick{display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px dashed var(--ok);color:var(--ok);border-radius:12px;padding:11px 12px;font-size:14px;font-weight:700;cursor:pointer}
+.rk-pick small{font-weight:600;opacity:.8}
+.rk-pick[hidden],.rk-prev[hidden],.rk-ok[hidden],.sp-ph[hidden]{display:none}
+.rk-prev{position:relative;width:120px}
+.rk-prev img{display:block;width:120px;height:120px;object-fit:cover;border-radius:12px}
+.rk-fish .rk-x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:28px;padding:0;cursor:pointer}
+.rk-ok{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.rk-ok input{width:18px;height:18px;margin:0;accent-color:var(--ok)}
+.sp-ph{margin-top:16px}
+.sp-ph>b{display:block;font-size:15px;margin-bottom:8px}
+.ph-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ph{position:relative;display:block;aspect-ratio:1;border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--line);cursor:pointer}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.ph span{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);border-radius:999px;padding:2px 8px}
+#phv{position:fixed;inset:0;z-index:2000;background:#0b1218;display:grid;place-items:center;padding:16px}
+#phv[hidden]{display:none}
+.phv-in{position:relative;width:min(100%,520px);color:#fff}
+.phv-in img{display:block;width:100%;max-height:70dvh;object-fit:contain;border-radius:12px;background:#000}
+.phv-x{position:absolute;top:-44px;right:0;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:18px;cursor:pointer}
+.phv-t{margin-top:10px;font-size:15px;font-weight:700}
+.phv-act{display:flex;gap:8px;margin-top:10px}
+.phv-act button,.phv-rep button{font:inherit;font-size:13.5px;font-weight:700;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:999px;padding:7px 14px;cursor:pointer}
+.phv-act button[hidden]{display:none}
+.phv-rep{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.phv-rep[hidden]{display:none}
+.phv-msg{margin-top:8px;font-size:13.5px;min-height:1em}
 .rk-catch{display:flex;flex-wrap:wrap;gap:6px}
 .rk-catch span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
 #rankBox{margin-bottom:22px}
@@ -561,7 +586,8 @@ function detail(s) {
     ${gear(s)}
     ${oursHTML(s)}
     <p class="srcnote">장소 정보는 유튜브 낚시·차박 영상과 댓글에서 언급된 내용을 요약한 거예요. 현장 상황과 다를 수 있으니 출발 전에 확인하세요.</p>
-    ${RANK_API && sidoOf(s) ? `<div class="rk"><b>지역 대항전</b><small>${esc(sidoOf(s))} 팀에 점수를 보태요 · 현장 2km 안에서만</small><div class="rk-b"><button type="button" data-rk="visit">🚩 오늘 다녀왔어요 <small>+1</small></button><button type="button" data-rk="catch">🎣 오늘 잡았어요 <small>+3</small></button></div><div class="rk-fish" hidden><form class="rk-in"><input type="text" maxlength="10" placeholder="물고기 이름 (예: 우럭)" enterkeyhint="send" autocomplete="off" aria-label="잡은 물고기 이름"><button type="submit">보내기</button></form>${(s.species || []).length ? `<div class="rk-sug"><small>여기서 자주 잡히는 어종</small>${s.species.slice(0, 8).map(f => `<button type="button" data-fish="${esc(f)}">${esc(f)}</button>`).join("")}</div>` : ""}</div><div class="rk-msg" role="status"></div></div>` : ""}
+    ${RANK_API && sidoOf(s) ? `<div class="rk"><b>지역 대항전</b><small>${esc(sidoOf(s))} 팀에 점수를 보태요 · 현장 2km 안에서만</small><div class="rk-b"><button type="button" data-rk="visit">🚩 오늘 다녀왔어요 <small>+1</small></button><button type="button" data-rk="catch">🎣 오늘 잡았어요 <small>+3</small></button></div><div class="rk-fish" hidden><form class="rk-in"><input type="text" maxlength="10" placeholder="물고기 이름 (예: 우럭)" enterkeyhint="send" autocomplete="off" aria-label="잡은 물고기 이름"><button type="submit">보내기</button></form><div class="rk-ph"><label class="rk-pick"><input type="file" accept="image/*" hidden>📷 인증 사진 올리기 <small>선택 · +2점</small></label><div class="rk-prev" hidden><img alt="고른 사진"><button type="button" class="rk-x" aria-label="사진 빼기">✕</button></div><label class="rk-ok" hidden><input type="checkbox"> 사진 속 다른 사람에게 동의를 받았어요</label></div></div><div class="rk-msg" role="status"></div></div>` : ""}
+    ${RANK_API ? `<div class="sp-ph" hidden><b>인증 사진</b><div class="ph-grid"></div></div>` : ""}
     <div class="mine"><button class="visit" type="button"></button>
       <textarea placeholder="메모·후기 (예: 우럭 5마리, 화장실 깨끗함, 주말엔 자리 없음)" maxlength="1000"></textarea><div class="saved"></div></div>`;
   el.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copyText(s.address || s.name));
@@ -578,13 +604,31 @@ function detail(s) {
     rankCheckin(s, "visit", rkMsg, b);
   });
   const rkForm = el.querySelector(".rk-in"), rkIn = rkForm && rkForm.querySelector("input");
-  el.querySelectorAll("[data-fish]").forEach(b => b.onclick = () => { rkIn.value = b.dataset.fish; rkIn.focus(); });
-  if (rkForm) rkForm.onsubmit = e => {
-    e.preventDefault();
-    const f = rkIn.value.replace(/[^가-힣ㄱ-ㅎa-zA-Z0-9]/g, "").slice(0, 10);
-    if (!f) { rkMsg.textContent = "물고기 이름을 적어 주세요."; rkIn.focus(); return; }
-    rkIn.blur(); rankCheckin(s, "catch", rkMsg, rkForm.querySelector("button"), f, rkFish);
-  };
+  const spPh = el.querySelector(".sp-ph");
+  let rkImg = null;
+  if (rkForm) {
+    const pick = el.querySelector(".rk-pick"), pickIn = pick.querySelector("input"), prev = el.querySelector(".rk-prev"), ok = el.querySelector(".rk-ok"), okIn = ok.querySelector("input");
+    const clearImg = () => { rkImg = null; prev.hidden = true; ok.hidden = true; okIn.checked = false; pick.hidden = false; };
+    pickIn.onchange = async () => {
+      const file = pickIn.files[0]; pickIn.value = ""; if (!file) return;
+      rkMsg.textContent = "사진을 줄이는 중…";
+      try { rkImg = await shrinkPhoto(file); } catch (e) { rkImg = null; rkMsg.textContent = "이 사진은 열 수 없어요. 다른 사진을 골라 주세요."; return; }
+      const im = prev.querySelector("img"); if (im.src) URL.revokeObjectURL(im.src); im.src = URL.createObjectURL(rkImg);
+      prev.hidden = false; ok.hidden = false; pick.hidden = true;
+      rkMsg.textContent = "물고기 이름을 적고 보내기를 눌러 주세요.";
+    };
+    el.querySelector(".rk-x").onclick = () => { clearImg(); rkMsg.textContent = ""; };
+    rkForm.onsubmit = async e => {
+      e.preventDefault();
+      const f = rkIn.value.replace(/[^가-힣ㄱ-ㅎa-zA-Z0-9]/g, "").slice(0, 10);
+      if (!f) { rkMsg.textContent = "물고기 이름을 적어 주세요."; rkIn.focus(); return; }
+      if (rkImg && !okIn.checked) { rkMsg.textContent = "사진을 올리려면 '다른 사람에게 동의를 받았어요'에 체크해 주세요. 혼자 찍었거나 사람이 없으면 그냥 체크하면 돼요."; return; }
+      rkIn.blur();
+      const done = await rankCheckin(s, "catch", rkMsg, rkForm.querySelector("button"), f, rkFish, rkImg);
+      if (done && rkImg) { clearImg(); if (spPh) loadSpotPhotos(s, spPh); }
+    };
+  }
+  if (spPh) loadSpotPhotos(s, spPh);
   return el;
 }
 
@@ -977,7 +1021,7 @@ function rkKm(a, b) {
   const x = Math.sin(dLa / 2) ** 2 + Math.cos(a.latitude * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(x));
 }
-async function rankCheckin(s, kind, msg, btn, fish, fishBox) {
+async function rankCheckin(s, kind, msg, btn, fish, fishBox, img) {
   btn.disabled = true; msg.textContent = "현장인지 위치를 확인하는 중…";
   let pos;
   try { pos = await rkPos(); } catch (e) {
@@ -988,6 +1032,23 @@ async function rankCheckin(s, kind, msg, btn, fish, fishBox) {
   if (km > RK_KM) {
     msg.textContent = `지금 여기서 ${km < 100 ? km.toFixed(1) : Math.round(km)}km 떨어져 있어요. 현장(${RK_KM}km 안)에서만 점수를 남길 수 있어요.`;
     btn.disabled = false; return;
+  }
+  if (img) {
+    msg.textContent = "사진 확인 중… (몇 초 걸려요)";
+    try {
+      const b64 = await blobB64(img);
+      const r = await fetch(RANK_API + "/photo", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({sido: sidoOf(s), spot: s.key || s.name, fish, img: b64, consent: true})});
+      const j = await r.json();
+      msg.textContent = j.ok ? `${sidoOf(s)} 팀에 5점 보탰어요! (${fish}) 사진은 이 포인트와 랭킹 탭에 올라가요.`
+        : j.reason === "reject" ? "이 사진은 올릴 수 없어요. 물고기나 낚시 장면 사진만 받아요. 사진을 빼고 보내면 점수는 남길 수 있어요."
+        : j.reason === "check" ? "지금은 사진을 확인할 수 없어요. 사진을 빼고 보내 주세요."
+        : j.reason === "plimit" ? "사진은 하루 3장까지예요. 사진을 빼고 보내 주세요."
+        : j.reason === "dup" ? "오늘 이 장소엔 이미 남겼어요. 내일 또 와 주세요."
+        : j.reason === "limit" ? "오늘은 더 남길 수 없어요. 내일 다시 와 주세요."
+        : "지금은 남길 수 없어요.";
+      if (j.ok) { if (fishBox) fishBox.hidden = true; track("랭킹-사진"); await loadRank(true); renderRank(); }
+      btn.disabled = false; return !!j.ok;
+    } catch (e) { msg.textContent = "연결이 안 돼요. 잠시 후 다시 해 주세요."; btn.disabled = false; return false; }
   }
   msg.textContent = "보내는 중…";
   try {
@@ -1002,18 +1063,84 @@ async function rankCheckin(s, kind, msg, btn, fish, fishBox) {
   } catch (e) { msg.textContent = "연결이 안 돼요. 잠시 후 다시 해 주세요."; }
   btn.disabled = false;
 }
+// ---------- 인증 사진 (2026-12-19) ----------
+async function shrinkPhoto(file) {
+  let src;
+  try { src = await createImageBitmap(file, {imageOrientation: "from-image"}); }
+  catch (e) { src = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); }); }
+  const W0 = src.width, H0 = src.height;
+  if (!W0 || !H0) throw new Error("size");
+  for (const [m, q] of [[1080, .82], [1080, .7], [900, .68], [720, .62]]) {
+    const k = Math.min(1, m / Math.max(W0, H0)), c = document.createElement("canvas");
+    c.width = Math.round(W0 * k); c.height = Math.round(H0 * k);
+    c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, "image/jpeg", q));
+    if (b && b.size <= 330 * 1024) return b;
+  }
+  throw new Error("big");
+}
+function blobB64(b) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(b); });
+}
+const phUrl = id => RANK_API + "/p/" + id + ".jpg";
+const phDate = d => d ? +d.slice(5, 7) + "월 " + +d.slice(8, 10) + "일" : "";
+function phGrid(list) {
+  return list.map((p, i) => `<button type="button" class="ph" data-i="${i}" aria-label="${esc(p.fish)} 인증 사진 크게 보기"><img loading="lazy" src="${phUrl(p.id)}" alt=""><span>${esc(p.fish)}</span></button>`).join("");
+}
+function bindGrid(box, list, showSpot) {
+  box.querySelectorAll(".ph").forEach(b => b.onclick = () => openPhoto(list[+b.dataset.i], showSpot));
+  box.querySelectorAll(".ph img").forEach(im => im.onerror = () => im.closest(".ph").remove());
+}
+async function loadSpotPhotos(s, box) {
+  try {
+    const j = await fetch(RANK_API + "/photos?spot=" + encodeURIComponent(s.key || s.name)).then(r => r.json());
+    if (!j.photos || !j.photos.length) { box.hidden = true; return; }
+    const g = box.querySelector(".ph-grid"); g.innerHTML = phGrid(j.photos); bindGrid(g, j.photos, false); box.hidden = false;
+  } catch (e) { box.hidden = true; }
+}
+function openPhoto(p, showSpot) {
+  let v = $("phv");
+  if (!v) {
+    document.body.insertAdjacentHTML("beforeend", `<div id="phv" hidden role="dialog" aria-modal="true" aria-label="인증 사진"><div class="phv-in"><button type="button" class="phv-x" aria-label="닫기">✕</button><img alt=""><div class="phv-t"></div><div class="phv-act"><button type="button" class="phv-go">포인트 보기</button><button type="button" class="phv-rb">신고</button></div><div class="phv-rep" hidden><button type="button" data-r="face">내 얼굴이 나왔어요</button><button type="button" data-r="bad">부적절한 사진</button><button type="button" data-r="off">낚시와 상관없는 사진</button><button type="button" data-r="small">너무 작은 물고기(금지체장)</button></div><div class="phv-msg" role="status"></div></div></div>`);
+    v = $("phv");
+    v.onclick = e => { if (e.target === v || e.target.closest(".phv-x")) v.hidden = true; };
+  }
+  const sp = SPOTS.find(x => (x.key || x.name) === p.spot);
+  v.querySelector("img").src = phUrl(p.id);
+  v.querySelector(".phv-t").textContent = [p.fish, sp ? sp.name : p.sido, phDate(p.day)].filter(Boolean).join(" · ");
+  const go = v.querySelector(".phv-go"); go.hidden = !(showSpot && sp);
+  go.onclick = () => { v.hidden = true; showPanel(null); if (MOBILE) showOnMap(sp, () => openDetail(sp)); else { map.setView([sp.lat, sp.lon], 13); openDetail(sp); } };
+  const rep = v.querySelector(".phv-rep"), msg = v.querySelector(".phv-msg"), rb = v.querySelector(".phv-rb");
+  rep.hidden = true; msg.textContent = ""; rb.hidden = false;
+  rb.onclick = () => { rep.hidden = !rep.hidden; msg.textContent = rep.hidden ? "" : "어떤 문제인가요?"; };
+  rep.querySelectorAll("[data-r]").forEach(b => b.onclick = async () => {
+    msg.textContent = "보내는 중…";
+    try {
+      const j = await fetch(RANK_API + "/report", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id: p.id, reason: b.dataset.r})}).then(r => r.json());
+      rep.hidden = true; rb.hidden = true;
+      msg.textContent = j.hidden ? "신고 고마워요. 이 사진은 내렸어요." : "신고 고마워요. 확인할게요.";
+      track("사진 신고-" + b.dataset.r);
+    } catch (e) { msg.textContent = "연결이 안 돼요. 잠시 후 다시 해 주세요."; }
+  });
+  v.hidden = false;
+}
+
 async function renderRank() {
   const box = $("rankBox"); if (!box) return;
   const R = await loadRank();
   if (!R || !R.today) { box.innerHTML = ""; return; }
+  let PH = null;
+  try { PH = await fetch(RANK_API + "/photos").then(r => r.json()); } catch (e) { PH = null; }
   const tab = box.dataset.t || "today", d = R[tab];
   const max = Math.max(1, ...d.regions.map(r => r.score));
-  box.innerHTML = `<h2>지역 대항 랭킹</h2><p>낚시·차박 현장(장소 2km 안)에서 장소를 열고 '오늘 다녀왔어요'(+1)나 '오늘 잡았어요'(+3)를 누르면 그 시·도 점수가 올라가요. 오늘 순위는 매일 밤 12시에 새로 시작하고, 누적은 계속 쌓여요.</p>
+  box.innerHTML = `<h2>지역 대항 랭킹</h2><p>낚시·차박 현장(장소 2km 안)에서 장소를 열고 '오늘 다녀왔어요'(+1)나 '오늘 잡았어요'(+3)를 누르면 그 시·도 점수가 올라가요. 잡은 물고기 사진까지 올리면 +2점을 더 받아요. 오늘 순위는 매일 밤 12시에 새로 시작하고, 누적은 계속 쌓여요.</p>
   <div class="rk-tab"><button type="button" data-rt="today" class="${tab === "today" ? "on" : ""}">오늘</button><button type="button" data-rt="all" class="${tab === "all" ? "on" : ""}">누적</button></div>
   ${d.regions.length ? `<div class="rk-seas">${d.seas.map(s => `<span>${esc(s.sea)} <b>${s.score}</b></span>`).join("")}</div>
   <div class="rk-list">${d.regions.map((r, i) => `<div class="rk-row"><span class="rk-n">${i + 1}</span><span class="rk-name">${esc(r.sido)} <small>${esc(r.sea)}</small></span><span class="rk-bar"><i style="width:${Math.round(r.score / max * 100)}%"></i></span><b class="rk-s">${r.score}</b></div>`).join("")}</div>`
   : `<p class="rk-empty">${tab === "today" ? "오늘은 아직 아무도 점수를 안 남겼어요. 현장에서 첫 점수를 우리 지역에 보태 보세요!" : "아직 기록이 없어요."}</p>`}
-  ${tab === "today" && (R.today.fish || []).length ? `<h3>오늘 잡았다는 소식</h3><div class="rk-catch">${R.today.fish.map(f => `<span>${esc(f.sido)} · ${esc(f.fish)} <b>${f.n}</b></span>`).join("")}</div>` : ""}`;
+  ${tab === "today" && (R.today.fish || []).length ? `<h3>오늘 잡았다는 소식</h3><div class="rk-catch">${R.today.fish.map(f => `<span>${esc(f.sido)} · ${esc(f.fish)} <b>${f.n}</b></span>`).join("")}</div>` : ""}
+  ${PH && PH.total >= 3 ? `<h3>최근 인증 사진</h3><div class="ph-grid" id="rkPh">${phGrid(PH.photos)}</div>` : ""}`;
+  if (PH && PH.total >= 3) bindGrid($("rkPh"), PH.photos, true);
   box.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { box.dataset.t = b.dataset.rt; renderRank(); });
 }
 $("chohBody").innerHTML = chohHTML();
