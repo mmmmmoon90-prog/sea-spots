@@ -188,6 +188,8 @@ table.idx td,table.idx th{border-bottom:1px solid var(--line);padding:4px 5px;te
 .phv-rep{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .phv-rep[hidden]{display:none}
 .phv-msg{margin-top:8px;font-size:13.5px;min-height:1em}
+.fab-dot{position:absolute;top:9px;right:9px;width:10px;height:10px;border-radius:50%;background:#ff4d4f;border:2px solid var(--panel)}
+.fab-dot[hidden]{display:none}
 .rk-catch{display:flex;flex-wrap:wrap;gap:6px}
 .rk-catch span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
 #rankBox{margin-bottom:22px}
@@ -374,7 +376,7 @@ table.idx td,table.idx th{border-bottom:1px solid var(--line);padding:4px 5px;te
     <details id="choh" hidden></details>
     <div id="list"></div>
     <button id="locate" type="button" aria-label="내 위치로 이동" title="내 위치로 이동"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
-    <button id="repFab" type="button" aria-label="장소 제보하기" title="장소 제보하기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+    <button id="repFab" type="button" aria-label="공지사항·장소 제보" title="공지사항·장소 제보"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i class="fab-dot" hidden></i></button>
   </aside>
   <div id="map"></div>
   <nav id="tabs" aria-label="메뉴">
@@ -397,7 +399,7 @@ table.idx td,table.idx th{border-bottom:1px solid var(--line);padding:4px 5px;te
   <section id="chohp" class="panel" hidden aria-label="요즘 조황">
     <div class="pin-in" id="chohBody"></div>
   </section>
-  <section id="repp" class="panel" hidden aria-label="장소 제보">
+  <section id="repp" class="panel" hidden aria-label="공지사항">
     <div class="pin-in" id="reppBody"></div>
   </section>
   <section id="report" class="panel" hidden aria-label="지역 대항 랭킹">
@@ -845,7 +847,8 @@ function showPanel(p) {
   paintTabs();
 }
 $("locate").onclick = () => locate(false, true);
-$("repFab").onclick = () => { track("제보 버튼"); showPanel(panel === "repp" ? null : "repp"); };
+$("repFab").onclick = () => { track("공지사항 버튼"); seenNews(); showPanel(panel === "repp" ? null : "repp"); };
+function seenNews() { $("repFab").querySelector(".fab-dot").hidden = true; try { localStorage.setItem("newsSeen", NEWS[0].d); } catch (e) {} }
 $("tabs").addEventListener("click", e => {
   const b = e.target.closest(".tab"); if (!b) return;
   const t = b.dataset.t;
@@ -867,21 +870,23 @@ function shopHTML() {
 const REPORT_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdNCrFpTGOYYuU1_5tdGRjcajaDhQc8o0VIVnAVE_GBD6_8ZQ/viewform";
 const REPORT_TPL = "장소 이름:\n위치(주소나 근처 지명):\n낚시 / 차박 / 둘 다:\n화장실·개수대 있는지:\n잡힌 어종이나 차박 팁:\n주의할 점(금지구역 등):";
 function repHTML() {
-  return `<h2>장소 제보하기</h2><p>지도에 없는 포인트, 바뀐 정보(낚시 금지·야영 금지·화장실 철거 등)를 알려주세요. 확인한 뒤 지도에 반영할게요.</p>
+  return `<h2>공지사항</h2>
+    <ul class="news">${NEWS.map(n => `<li><span>${esc(n.d)}</span><div><b>${esc(n.t)}</b>${n.s ? `<small>${esc(n.s)}</small>` : ""}</div></li>`).join("")}</ul>
+    <h2 style="margin-top:34px">장소 제보하기</h2><p>지도에 없는 포인트, 바뀐 정보(낚시 금지·야영 금지·화장실 철거 등)를 알려주세요. 확인한 뒤 지도에 반영할게요.</p>
     ${REPORT_URL ? `<a class="rep-btn" href="${esc(REPORT_URL)}" target="_blank" rel="noopener">✍️ 제보 양식 열기 (1분)</a>`
       : `<p style="margin-top:12px">제보 양식은 곧 열려요. 지금은 아래 내용을 복사해 두었다가 양식이 열리면 붙여넣어 주세요.</p>
     <div class="rep-tpl" id="repTpl">${esc(REPORT_TPL)}</div>
     <button class="rep-btn ghost" type="button" id="repCopy">양식 복사하기</button>`}
-    <ol class="rep-steps"><li>정확한 위치가 제일 중요해요. 카카오맵·네이버지도 장소 링크도 좋아요.</li><li>개인 사유지·통제구역은 받지 않아요.</li><li>로그인 없이 보낼 수 있고, 이메일 같은 개인정보는 받지 않아요.</li></ol>`;
-}
-function reportHTML() {
-  return `<div id="rankBox"></div>
-    <h2 style="margin-top:34px">업데이트 소식</h2>
-    <ul class="news">${NEWS.map(n => `<li><span>${esc(n.d)}</span><div><b>${esc(n.t)}</b>${n.s ? `<small>${esc(n.s)}</small>` : ""}</div></li>`).join("")}</ul>
+    <ol class="rep-steps"><li>정확한 위치가 제일 중요해요. 카카오맵·네이버지도 장소 링크도 좋아요.</li><li>개인 사유지·통제구역은 받지 않아요.</li><li>로그인 없이 보낼 수 있고, 이메일 같은 개인정보는 받지 않아요.</li></ol>
     ${SUPPORT.kakao || SUPPORT.toss ? `<h2 style="margin-top:30px">만든 사람 응원하기</h2><p>혼자 만들고 매일 데이터를 갱신하고 있어요. 지도가 도움이 됐다면 커피 한 잔으로 응원해 주세요. 서버·데이터 비용에 보태요.</p>
     <div class="sup">${SUPPORT.kakao ? `<a class="rep-btn sup-k" href="${esc(SUPPORT.kakao)}" target="_blank" rel="noopener">카카오페이로 응원</a>` : ""}${SUPPORT.toss ? `<a class="rep-btn sup-t" href="${esc(SUPPORT.toss)}" target="_blank" rel="noopener">토스로 응원</a>` : ""}</div>` : ""}`;
 }
+function reportHTML() {
+  return `<div id="rankBox"></div>`;
+}
 const NEWS = [
+  {d: "12.19", t: "📷 잡았어요 인증 사진", s: "현장에서 '오늘 잡았어요'를 누르고 잡은 물고기 사진을 올리면 +2점을 더 받아요. 올라온 사진은 포인트와 랭킹 탭에서 볼 수 있어요."},
+  {d: "12.19", t: "📍 내 위치 버튼", s: "오른쪽 아래 과녁 버튼을 누르면 지도가 지금 내 위치로 이동하고, 목록이 가까운 순으로 바뀌어요."},
   {d: "11.30", t: "🛒 쇼핑 탭이 바뀌었어요", s: "검색 링크 대신 리뷰 많고 평점 좋은 상품을 바로 볼 수 있어요. 요즘 낚시 영상에서 많이 쓴 채비도 모았어요."},
   {d: "11.27", t: "🏆 지역 대항 랭킹 시작", s: "현장에서 장소를 열고 '오늘 다녀왔어요·잡았어요'를 누르면 우리 지역 점수가 올라가요. 하단 랭킹 탭에서 봐요."},
   {d: "11.27", t: "조황 탭이 생겼어요", s: "바다별로 요즘 잡히는 어종, 호황 소식, 오늘 낚시 여건 좋은 곳을 한 번에 봐요."},
@@ -891,6 +896,7 @@ const NEWS = [
 const SUPPORT = {kakao: "https://qr.kakaopay.com/Ej9JBiDHg", toss: ""};
 $("shopBody").innerHTML = shopHTML();
 $("reppBody").innerHTML = repHTML();
+try { if (localStorage.getItem("newsSeen") !== NEWS[0].d) $("repFab").querySelector(".fab-dot").hidden = false; } catch (e) {}
 $("reportBody").innerHTML = reportHTML();
 $("rulesBody").innerHTML = rulesHTML();
 // ---------- 어종으로 찾기 ----------
@@ -1139,8 +1145,8 @@ async function renderRank() {
   <div class="rk-list">${d.regions.map((r, i) => `<div class="rk-row"><span class="rk-n">${i + 1}</span><span class="rk-name">${esc(r.sido)} <small>${esc(r.sea)}</small></span><span class="rk-bar"><i style="width:${Math.round(r.score / max * 100)}%"></i></span><b class="rk-s">${r.score}</b></div>`).join("")}</div>`
   : `<p class="rk-empty">${tab === "today" ? "오늘은 아직 아무도 점수를 안 남겼어요. 현장에서 첫 점수를 우리 지역에 보태 보세요!" : "아직 기록이 없어요."}</p>`}
   ${tab === "today" && (R.today.fish || []).length ? `<h3>오늘 잡았다는 소식</h3><div class="rk-catch">${R.today.fish.map(f => `<span>${esc(f.sido)} · ${esc(f.fish)} <b>${f.n}</b></span>`).join("")}</div>` : ""}
-  ${PH && PH.total >= 3 ? `<h3>최근 인증 사진</h3><div class="ph-grid" id="rkPh">${phGrid(PH.photos)}</div>` : ""}`;
-  if (PH && PH.total >= 3) bindGrid($("rkPh"), PH.photos, true);
+  ${PH ? `<h3>인증 사진</h3>${PH.photos.length ? `<div class="ph-grid" id="rkPh">${phGrid(PH.photos)}</div>` : `<p class="rk-empty">아직 올라온 사진이 없어요. 현장에서 '오늘 잡았어요'를 누르고 잡은 물고기 사진을 올려 보세요. +2점을 더 받아요.</p>`}` : ""}`;
+  if (PH && PH.photos.length) bindGrid($("rkPh"), PH.photos, true);
   box.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { box.dataset.t = b.dataset.rt; renderRank(); });
 }
 $("chohBody").innerHTML = chohHTML();
