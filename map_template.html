@@ -248,8 +248,9 @@ table.idx td,table.idx th{border-bottom:1px solid var(--line);padding:4px 5px;te
 #toTop.on{opacity:1;transform:none;pointer-events:auto}
 .panel>.pin-in{padding-bottom:84px}
 @media (max-width:760px){#toTop{right:16px;bottom:calc(var(--tabh) + 16px)}}
-#shopBody .shop-upd{margin:2px 0 6px;font-size:12px;line-height:1.4;color:var(--muted)}
-#shopBody .shop-upd+p{margin-top:0}
+#shopBody .shop-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#shopBody .shop-upd{flex:none;font-size:12px;line-height:1.4;color:var(--muted);white-space:nowrap}
+#shopBody .shop-head+p{margin-top:0}
 #shopBody .cpfoot{font-size:clamp(8px,calc((100vw - 32px) / 42),11px);letter-spacing:-.02em}
 @media (min-width:360px){#shopBody .cpfoot{white-space:nowrap}}
 .pin-in h2{font-size:19px;margin:6px 0 4px}
@@ -938,7 +939,7 @@ function shopHTML() {
   const who = k => Object.entries(CP_FISH).filter(([, v]) => v === k).map(([f]) => f).filter((f, i, a) => a.indexOf(f) === i);
   const card = (k, sub, list) => { const ps = (list || CPP)[k] || []; if (!ps.length) return `<a class="shop-item" href="https://link.coupang.com/a/${CP[k]}" target="_blank" rel="sponsored noopener"><b>${esc(k)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</a>`; return `<div class="pcat"><h4>${esc(k)}${sub ? ` <small>${esc(sub)}</small>` : ""}</h4>${guideHTML(k)}${prodGrid(ps, k)}</div>`; };
   const CAMP_SUB = {"차박 매트": "트렁크·2열 평탄화", "차박 도킹텐트": "화장실 있는 곳에서 공간 넓히기", "캠핑 휴대용 화장실": "화장실 없는 노지 차박용"};
-  return `<h2>낚시·차박 준비물</h2><p class="shop-upd">업데이트일: 12월 21일</p><p>쿠팡에서 리뷰가 많고 평점이 4.5 이상인 상품만 골랐어요.</p>
+  return `<div class="shop-head"><h2>낚시·차박 준비물</h2><span class="shop-upd">12월 21일 기준</span></div><p>쿠팡에서 리뷰가 많고 평점이 4.5 이상인 상품만 골랐어요.</p>
     <div class="lv-legend"><span><i class="lvb lv1">입문용</i>던지거나 내려 두고 기다리는 낚시, 매듭 없이 연결</span><span><i class="lvb lv2">경험자용</i>루어·에깅처럼 낚싯대로 움직여야 하거나 바늘을 직접 묶어야 함</span></div>
     <div class="sjump"><button type="button" data-to="shop-hot">요즘 많이 쓴 채비</button><button type="button" data-to="shop-fish">어종별 채비</button><button type="button" data-to="shop-safe">안전·방한·계측</button><button type="button" data-to="shop-camp">차박·캠핑</button></div>
     <h3 id="shop-hot">🔥 요즘 낚시 영상에서 많이 쓴 채비</h3><div class="shop-grid">${Object.keys(CPP_HOT).map(k => card(k, CPP_HOT_SUB[k], CPP_HOT)).join("")}</div>
