@@ -255,31 +255,35 @@ table.idx td,table.idx th{border-bottom:1px solid var(--line);padding:4px 5px;te
 .pcat{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--panel)}
 .pcat h4{margin:0 0 8px;font-size:15px}
 .pcat h4 small{font-weight:500;color:var(--muted);font-size:12.5px}
-.prod{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line);text-decoration:none;color:inherit}
-.pitem{border-top:1px dashed var(--line);padding:12px 0}
-.pcat h4+.pitem,.pguide+.pitem{border-top:0;padding-top:6px}
-.pitem:last-child{padding-bottom:5px}
-.pitem .prod{border-top:0;padding:0}
-.prod img{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none;background:#fff}
-.prod span{min-width:0;display:flex;flex-direction:column;gap:3px}
-.prod b{font-size:13.5px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.prod small{font-size:12px;color:var(--muted)}
-.pitem .pdesc{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--ink)}
-.prv{margin-top:8px;background:var(--bg);border-radius:10px;padding:8px 10px}
-.prv b{font-size:12px;font-weight:800;color:var(--muted)}
-.prv ul{margin:4px 0 0;padding-left:16px;font-size:12.5px;line-height:1.5;color:var(--ink)}
-.prv li+li{margin-top:2px}
-.pbuy{display:block;width:fit-content;margin-top:8px;line-height:1.4;font-size:13px;font-weight:800;color:var(--fish);text-decoration:none}
+.pgd{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.pgd summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px;font-weight:700;padding:2px 0}
+.pgd summary::-webkit-details-marker{display:none}
+.pgd summary::after{content:"▾";font-size:11px}
+.pgd[open] summary::after{content:"▴"}
+.pgd .gb{margin-top:6px;background:var(--bg);border-radius:10px;padding:8px 10px;line-height:1.5;color:var(--ink);word-break:keep-all}
+.pgd .gb p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.pgd .gb p+p{margin-top:4px}
+.pgd .gb b{font-weight:800}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:460px}
+.ptile{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--panel);display:flex;flex-direction:column;min-width:0}
+.ptile.on{border-color:var(--fish);box-shadow:0 0 0 1px var(--fish)}
+.pimg{display:block}
+.pimg img{width:100%;aspect-ratio:1;border-radius:8px;object-fit:cover;background:#fff;display:block}
+.ptile .lvb{align-self:flex-start;margin:8px 0 0}
+.ptile b{margin-top:6px;font-size:13px;font-weight:800;line-height:1.35;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rvbtn{align-self:flex-start;margin-top:4px;border:0;background:none;padding:4px 0;font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer}
+.ptile .sp{flex:1;min-height:8px}
+.pbtn{display:flex;align-items:center;justify-content:center;height:36px;border-radius:10px;background:#1673b5;color:#fff;font-size:13px;font-weight:800;text-decoration:none}
+.pdet{grid-column:1/-1;background:var(--bg);border-radius:10px;padding:10px 12px;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.pdet h5{margin:0 0 2px;font-size:12.5px;font-weight:800}
+.pgrid .pdet p{margin:0 0 8px;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.pdet ul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.5}
+.pdet li+li{margin-top:2px}
 .lvb{display:inline-block;font-style:normal;font-size:11px;font-weight:800;line-height:1;border-radius:6px;padding:3px 6px;margin-right:6px;vertical-align:1px}
 .lv1{background:var(--ok-bg);color:var(--ok)}
 .lv2{background:color-mix(in srgb,var(--camp) 16%,transparent);color:var(--camp)}
-.pguide{background:var(--bg);border-radius:10px;padding:9px 11px;margin:0 0 6px;font-size:12.5px;line-height:1.5;color:var(--ink)}
-.pguide p{margin:0}
-.pguide p+p{margin-top:4px}
-.pguide b{font-weight:800}
 .lv-legend{display:flex;flex-direction:column;gap:6px;margin:10px 0 4px;font-size:12.5px;color:var(--muted)}
 .lv-legend span{display:flex;align-items:baseline;line-height:1.5;word-break:keep-all}
-.pitem,.pguide{word-break:keep-all;overflow-wrap:anywhere}
 .lv-legend .lvb{flex:none;width:58px;text-align:center;box-sizing:border-box}
 .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .shop-item{display:flex;flex-direction:column;gap:3px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-decoration:none}
@@ -442,6 +446,8 @@ document.addEventListener("click", e => {
   const ch = e.target.closest(".chip[data-v]"); if (ch) { setTimeout(() => ch.classList.contains("on") && track("필터-" + ch.textContent.trim()), 0); return; }
   const cf = e.target.closest("#chohBody .ch-f"); if (cf) { track("조황탭-어종-" + cf.dataset.f); return; }
   if (e.target.closest("#chohBody .cp-spot")) { track("조황탭-장소"); return; }
+  const rb = e.target.closest("#shopBody .rvbtn"); if (rb) { if (togglePd(rb)) track("쇼핑-소개 " + rb.closest(".ptile").querySelector("b").textContent.slice(0, 24)); return; }
+  const pa = e.target.closest("#shopBody a.pimg, #shopBody a.pbtn"); if (pa) { track("쿠팡-" + (pa.dataset.t || "").slice(0, 30)); return; }
   const a = e.target.closest("a.act, a.shop-item, a.rep-btn, a.gear"); if (a) { track((a.classList.contains("shop-item") || a.classList.contains("gear") ? "쿠팡-" : "링크-") + a.textContent.trim().slice(0, 30)); return; }
   if (e.target.closest("#locate")) track("내 위치");
 }, true);
@@ -556,15 +562,30 @@ function prodLv(p, k) {
   if (g && /바늘/.test(p.t) && !/묶음|채비|세트/.test(p.t)) return 2;
   return g;
 }
-function prodRow(p, k) {
+function prodTile(p, k, i) {
   const lv = prodLv(p, k), n = CP_DESC[p.t], url = cpUrl(p.u);
   const badge = lv === 1 ? `<i class="lvb lv1">입문용</i>` : lv === 2 ? `<i class="lvb lv2">경험자용</i>` : "";
-  const rv = n && n.rv && n.rv.length ? `<div class="prv"><b>리뷰 요약</b><ul>${n.rv.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
-  return `<div class="pitem"><a class="prod" href="${url}" target="_blank" rel="sponsored noopener"><img src="https://${esc(p.i)}" alt="" loading="lazy"><span>${badge ? `<small>${badge}</small>` : ""}<b>${esc(p.t)}</b></span></a>${n ? `<p class="pdesc">${esc(n.n)}</p>` : ""}${rv}<a class="pbuy" href="${url}" target="_blank" rel="sponsored noopener">쿠팡에서 보기 ›</a></div>`;
+  return `<div class="ptile" data-i="${i}"><a class="pimg" href="${url}" target="_blank" rel="sponsored noopener" data-t="${esc(p.t)}"><img src="https://${esc(p.i)}" alt="" loading="lazy"></a>${badge}<b>${esc(p.t)}</b>${n ? `<button type="button" class="rvbtn">소개·리뷰 ▾</button>` : ""}<span class="sp"></span><a class="pbtn" href="${url}" target="_blank" rel="sponsored noopener" data-t="${esc(p.t)}">쿠팡에서 보기</a></div>`;
+}
+function prodDet(p, i) {
+  const n = CP_DESC[p.t]; if (!n) return "";
+  return `<div class="pdet" data-i="${i}" hidden><h5>제품 소개</h5><p>${esc(n.n)}</p>${n.rv && n.rv.length ? `<h5>리뷰 요약</h5><ul>${n.rv.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>`;
+}
+function prodGrid(ps, k) {
+  return `<div class="pgrid">${ps.map((p, i) => prodTile(p, k, i)).join("")}${ps.map((p, i) => prodDet(p, i)).join("")}</div>`;
+}
+function togglePd(b) {
+  const t = b.closest(".ptile"), g = t.parentNode, d = g.querySelector(`.pdet[data-i="${t.dataset.i}"]`); if (!d) return;
+  const open = d.hidden;
+  g.querySelectorAll(".pdet").forEach(e => e.hidden = true);
+  g.querySelectorAll(".ptile").forEach(e => e.classList.remove("on"));
+  g.querySelectorAll(".rvbtn").forEach(e => e.textContent = "소개·리뷰 ▾");
+  if (open) { d.hidden = false; t.classList.add("on"); b.textContent = "소개·리뷰 ▴"; }
+  return open;
 }
 function guideHTML(k) {
   const g = CP_GUIDE[k]; if (!g) return "";
-  return `<div class="pguide"><p><b>용도</b> ${esc(g.w)}</p><p><b>고르는 법</b> ${esc(g.h)}</p></div>`;
+  return `<details class="pgd"><summary>용도·고르는 법</summary><div class="gb"><p><b>용도</b> ${esc(g.w)}</p><p><b>고르는 법</b> ${esc(g.h)}</p></div></details>`;
 }
 const OURS = [
   {v: "_Kw7ttPyPc8", t: "노지 차박이 2만원? 인천 무의도 실미도 난민촌의 현실", m: "실미유원지"},
@@ -894,7 +915,7 @@ $("tabs").addEventListener("click", e => {
 function shopHTML() {
   const fish = Object.keys(CP).filter(k => !/차박|캠핑/.test(k) && !SAFE.includes(k)), camp = Object.keys(CP).filter(k => /차박|캠핑/.test(k));
   const who = k => Object.entries(CP_FISH).filter(([, v]) => v === k).map(([f]) => f).filter((f, i, a) => a.indexOf(f) === i);
-  const card = (k, sub, list) => { const ps = (list || CPP)[k] || []; if (!ps.length) return `<a class="shop-item" href="https://link.coupang.com/a/${CP[k]}" target="_blank" rel="sponsored noopener"><b>${esc(k)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</a>`; return `<div class="pcat"><h4>${esc(k)}${sub ? ` <small>${esc(sub)}</small>` : ""}</h4>${guideHTML(k)}${ps.map(p => prodRow(p, k)).join("")}</div>`; };
+  const card = (k, sub, list) => { const ps = (list || CPP)[k] || []; if (!ps.length) return `<a class="shop-item" href="https://link.coupang.com/a/${CP[k]}" target="_blank" rel="sponsored noopener"><b>${esc(k)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</a>`; return `<div class="pcat"><h4>${esc(k)}${sub ? ` <small>${esc(sub)}</small>` : ""}</h4>${guideHTML(k)}${prodGrid(ps, k)}</div>`; };
   const CAMP_SUB = {"차박 매트": "트렁크·2열 평탄화", "차박 도킹텐트": "화장실 있는 곳에서 공간 넓히기", "캠핑 휴대용 화장실": "화장실 없는 노지 차박용"};
   return `<h2>낚시·차박 준비물</h2><p>쿠팡에서 리뷰가 많고 평점 4.5 이상인 상품만 골랐어요(12월 14일 기준). 가격과 재고는 쿠팡에서 확인하세요.</p>
     <div class="lv-legend"><span><i class="lvb lv1">입문용</i>던지거나 내려 두고 기다리는 낚시, 매듭 없이 연결</span><span><i class="lvb lv2">경험자용</i>루어·에깅처럼 낚싯대로 움직여야 하거나 바늘을 직접 묶어야 함</span></div>
@@ -1322,7 +1343,7 @@ initStore().then(s => { store = s; refreshMine(); });
 .act{padding-top:9px;padding-bottom:4px}
 .fc{padding:7px 11px 5px}
 .fc.plain{padding-top:8px;padding-bottom:4px}
-.pcat{padding-bottom:7px}
+.pcat{padding-bottom:12px}
 #region{padding-top:0;padding-bottom:2px}
 #dclose{padding:3px 0 0}
 #repFab{padding-top:1px}
