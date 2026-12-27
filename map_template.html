@@ -359,7 +359,6 @@ table.idx td,table.idx th{border-bottom:1px solid var(--line);padding:4px 5px;te
   #dbody{overflow:auto;padding:2px 16px 18px;overscroll-behavior:contain}
   #dbody .pop h3{padding-right:34px}
 }
-#chips #fishsel{position:sticky;left:0;z-index:2}
 .cp-list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
 .cp-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:12px 2px;cursor:pointer;font:inherit;color:var(--ink)}
 .cp-rank{flex:none;width:22px;font-weight:900;color:var(--fish);font-size:17px;text-align:center}
@@ -397,9 +396,9 @@ table.idx td,table.idx th{border-bottom:1px solid var(--line);padding:4px 5px;te
     <div class="chips" id="chips">
       <select id="fishsel" aria-label="어종으로 찾기"><option value="">🐟 어종 전체</option></select>
       <button class="chip featc" data-g="opt" data-v="feat" id="featChip" hidden><i class="st">★</i> 이번 주 추천</button>
+      <button class="chip" data-g="opt" data-v="beg">🔰 초보 추천</button>
       <button class="chip" data-g="opt" data-v="fish">🎣 낚시</button>
       <button class="chip" data-g="opt" data-v="camp">🚐 차박</button>
-      <button class="chip" data-g="opt" data-v="beg">🔰 초보 추천</button>
       <button class="chip" data-g="opt" data-v="good">👍 후기 좋음</button>
       <button class="chip" data-g="opt" data-v="toilet">🚻 화장실</button>
       <button class="chip" data-g="opt" data-v="water">🚰 개수대</button>
@@ -1435,7 +1434,6 @@ initStore().then(s => { store = s; refreshMine(); });
   #top{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .chips{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;scroll-padding:0 16px}
   .chips::after{content:"";flex:none;width:10px}
-  #fishsel{left:16px}
   .tab{padding-top:5px;padding-bottom:2px}
   #sortbar{padding-top:6px}
   #dclose{right:2px}
