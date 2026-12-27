@@ -551,7 +551,7 @@ function todayBox(s) {
   const extra = gf ? `여건 좋은 어종: ${esc(gf)}` : later ? `가장 좋은 날: ${dLabel(later.d)} · ${esc(lvTxt(dayBest(later).i))}` : "";
   return `<div class="tdy ${lvCls(b.i)}"><div class="tdy-h"><b>${isToday ? "오늘" : dLabel(d.d)} 낚시 ${esc(lvTxt(b.i))}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</div>
     ${cond ? `<div class="tdy-m">${esc(cond)}</div>` : ""}${extra ? `<div class="tdy-m">${extra}</div>` : ""}
-    <div class="tdy-s">${esc(stName(s))} ${esc(s.index.type)} 기준(${s.index.km}km) · 국립해양조사원 바다낚시지수${s.index.km > 15 ? " · 거리가 있어 참고용" : ""}</div></div>`;
+    <div class="tdy-s">${esc(stName(s))} ${esc(s.index.type)} 기준(${s.index.km}km) · 국립해양조사원 바다낚시지수</div></div>`;
 }
 const LVTXT = {"매우좋음": "아주 좋음", "좋음": "좋음", "보통": "보통", "나쁨": "나쁨", "매우나쁨": "아주 나쁨"};
 const lvTxt = v => LVTXT[v] || v || "";

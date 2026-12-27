@@ -30,7 +30,27 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GEO_CACHE = os.path.join(DATA, "geocode_cache.json")
 TOILET_CACHE = os.path.join(DATA, "toilet_cache.json")
 INDEX_FILE = os.path.join(DATA, "fishing_index.json")
-INDEX_RADIUS_KM = float(os.environ.get("INDEX_RADIUS_KM", "40"))
+# 바다와 닿지 않는 시·군(강·호수 낚시터에는 바다낚시지수를 붙이지 않는다)
+INLAND_SIDO = {"서울", "대전", "세종", "광주", "대구", "충북"}
+INLAND_SIGUNGU = {
+    "강원": "춘천 원주 홍천 횡성 영월 평창 정선 철원 화천 양구 인제 태백",
+    "경기": "여주 이천 양평 가평 포천 연천 동두천 양주 의정부 남양주 구리 하남 광주 용인 안성 성남 수원 오산 의왕 군포 과천 안양 광명 부천 고양 파주",
+    "충남": "천안 공주 논산 계룡 금산 부여 청양 예산",
+    "전북": "전주 익산 정읍 남원 완주 진안 무주 장수 임실 순창",
+    "전남": "나주 담양 곡성 구례 화순 장성",
+    "경북": "안동 구미 김천 영주 영천 상주 문경 경산 의성 청송 영양 청도 고령 성주 칠곡 예천 봉화 군위",
+    "경남": "밀양 양산 의령 함안 창녕 산청 함양 거창 합천 진주",
+}
+
+
+def is_inland(region):
+    parts = (region or "").split()
+    if not parts:
+        return False
+    if parts[0] in INLAND_SIDO:
+        return True
+    sgg = parts[1].rstrip("시군구") if len(parts) > 1 else ""
+    return sgg in INLAND_SIGUNGU.get(parts[0], "").split()
 
 
 _LV = {"매우좋음": 5, "좋음": 4, "보통": 3, "나쁨": 2, "매우나쁨": 1}
@@ -334,9 +354,9 @@ def main():
         if toilets and fac.get("toilet") is None:
             fac["toilet"] = "near"
         near = None
-        if p["fishing"] and stations and not (p["kinds"] and p["kinds"].most_common(1)[0][0] == "강변"):
+        if p["fishing"] and stations and not is_inland(p["region"]) \
+                and not (p["kinds"] and p["kinds"].most_common(1)[0][0] == "강변"):
             cand = [(km(p["lat"], p["lon"], st["lat"], st["lon"]), st) for st in stations]
-            cand = [c for c in cand if c[0] <= INDEX_RADIUS_KM]
             if cand:
                 d, st = min(cand, key=lambda c: c[0])
                 near = {"name": st["name"], "type": st["type"], "km": round(d, 1), "days": index_days(st["rows"])}
