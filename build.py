@@ -30,7 +30,33 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GEO_CACHE = os.path.join(DATA, "geocode_cache.json")
 TOILET_CACHE = os.path.join(DATA, "toilet_cache.json")
 INDEX_FILE = os.path.join(DATA, "fishing_index.json")
-INDEX_RADIUS_KM = float(os.environ.get("INDEX_RADIUS_KM", "15"))
+INDEX_RADIUS_KM = float(os.environ.get("INDEX_RADIUS_KM", "40"))
+
+
+_LV = {"매우좋음": 5, "좋음": 4, "보통": 3, "나쁨": 2, "매우나쁨": 1}
+
+
+def index_days(rows):
+    """날짜별·오전/오후별로 한 줄씩 요약한다(상세 화면용)."""
+    out = []
+    for date in sorted({r.get("date") for r in rows if r.get("date")}):
+        parts = []
+        for noon in ("오전", "오후", "일"):
+            rs = [r for r in rows if r.get("date") == date and (r.get("noon") or "일") == noon]
+            if not rs:
+                continue
+            best = max(rs, key=lambda r: _LV.get(r.get("index"), 0))
+            fish = [r.get("fish") for r in rs if r.get("fish") and r.get("fish") not in ("-", "기타어종")]
+            good = [r.get("fish") for r in rs if _LV.get(r.get("index"), 0) >= 4
+                    and r.get("fish") and r.get("fish") not in ("-", "기타어종")]
+            wv = [v for r in rs for v in (r.get("wave_min"), r.get("wave_max")) if isinstance(v, (int, float))]
+            tp = [v for r in rs for v in (r.get("temp_min"), r.get("temp_max")) if isinstance(v, (int, float))]
+            parts.append({"n": noon, "i": best.get("index"), "t": best.get("tide") or "",
+                          "w": [min(wv), max(wv)] if wv else None, "c": max(tp) if tp else None,
+                          "g": list(dict.fromkeys(good)), "all": bool(fish) and len(set(good)) == len(set(fish))})
+        if parts:
+            out.append({"d": date, "p": parts})
+    return out
 
 
 def load_json(path, default):
@@ -308,12 +334,12 @@ def main():
         if toilets and fac.get("toilet") is None:
             fac["toilet"] = "near"
         near = None
-        if p["fishing"] and stations:
+        if p["fishing"] and stations and not (p["kinds"] and p["kinds"].most_common(1)[0][0] == "강변"):
             cand = [(km(p["lat"], p["lon"], st["lat"], st["lon"]), st) for st in stations]
             cand = [c for c in cand if c[0] <= INDEX_RADIUS_KM]
             if cand:
                 d, st = min(cand, key=lambda c: c[0])
-                near = {"name": st["name"], "type": st["type"], "km": round(d, 1), "rows": st["rows"][:40]}
+                near = {"name": st["name"], "type": st["type"], "km": round(d, 1), "days": index_days(st["rows"])}
         revs = sorted(p["reviews"], key=lambda r: -(r.get("likes") or 0))
         spots.append({
             "key": p["key"], "name": p["name"], "lat": p["lat"], "lon": p["lon"], "address": p["address"],

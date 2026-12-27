@@ -525,12 +525,33 @@ const hasToilet = s => ["yes", "near"].includes(s.fac.toilet);
 // 오늘 이후 첫 예보에서 가장 좋은 지수를 대표값으로
 const LV = {"매우좋음": 5, "좋음": 4, "보통": 3, "나쁨": 2, "매우나쁨": 1};
 function todayIndex(s) {
-  if (!s.index || !s.index.rows.length) return null;
-  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, "");
-  const rows = s.index.rows.filter(r => String(r.date || "").replace(/-/g, "") >= today);
-  const first = rows.length ? String(rows[0].date) : null;
-  const same = rows.filter(r => String(r.date) === first);
-  return same.sort((a, b) => (LV[b.index] || 0) - (LV[a.index] || 0))[0] || null;
+  const d = idxDays(s)[0]; if (!d) return null;
+  const b = dayBest(d);
+  return {index: b.i, tide: b.t, fish: d.p.some(p => p.all) ? "" : (b.g || [])[0] || ""};
+}
+// 날짜별 요약(오늘 이후)
+const WD = ["일", "월", "화", "수", "목", "금", "토"];
+const dLabel = d => { const [y, m, dd] = String(d).split("-").map(Number); return `${m}/${dd}(${WD[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]})`; };
+const stName = s => String(s.index.name || "").replace(/\s*\([^)]*\)\s*$/, "");
+const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const idxDays = s => ((s.index && s.index.days) || []).filter(d => String(d.d) >= kstToday());
+const dayLv = d => Math.max(...d.p.map(p => LV[p.i] || 0));
+const dayBest = d => d.p.slice().sort((a, b) => (LV[b.i] || 0) - (LV[a.i] || 0))[0];
+const partsTxt = d => d.p.length < 2 ? (d.p[0].n === "일" ? "" : `${d.p[0].n} ${lvTxt(d.p[0].i)}`)
+  : d.p.every(p => p.i === d.p[0].i) ? `${d.p.map(p => p.n).join("·")} ${lvTxt(d.p[0].i)}` : d.p.map(p => `${p.n} ${lvTxt(p.i)}`).join(" · ");
+const waveTxt = d => { const w = d.p.filter(p => p.w).flatMap(p => p.w); if (!w.length) return ""; const a = Math.min(...w), b = Math.max(...w); return a === b ? `${a}m` : `${a}~${b}m`; };
+const goodFish = (d, n) => { if (d.p.some(p => p.all)) return "대부분 어종"; const g = [...new Set(d.p.flatMap(p => p.g || []))]; return g.length ? g.slice(0, n).join(" · ") + (g.length > n ? " 외" : "") : ""; };
+function todayBox(s) {
+  const days = idxDays(s); if (!days.length) return "";
+  const d = days[0], lv = dayLv(d), b = dayBest(d), isToday = String(d.d) === kstToday();
+  const c = Math.max(...d.p.filter(p => p.c != null).map(p => p.c), -99);
+  const cond = [b.t, waveTxt(d) && `파고 ${waveTxt(d)}`, c > -99 && `수온 ${Math.round(c)}℃`].filter(Boolean).join(" · ");
+  const gf = goodFish(d, 4), sub = partsTxt(d);
+  const later = days.slice(1).filter(x => dayLv(x) >= 4 && dayLv(x) > lv).sort((x, y) => dayLv(y) - dayLv(x))[0];
+  const extra = gf ? `여건 좋은 어종: ${esc(gf)}` : later ? `가장 좋은 날: ${dLabel(later.d)} · ${esc(lvTxt(dayBest(later).i))}` : "";
+  return `<div class="tdy ${lvCls(b.i)}"><div class="tdy-h"><b>${isToday ? "오늘" : dLabel(d.d)} 낚시 ${esc(lvTxt(b.i))}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</div>
+    ${cond ? `<div class="tdy-m">${esc(cond)}</div>` : ""}${extra ? `<div class="tdy-m">${extra}</div>` : ""}
+    <div class="tdy-s">${esc(stName(s))} ${esc(s.index.type)} 기준(${s.index.km}km) · 국립해양조사원 바다낚시지수${s.index.km > 15 ? " · 거리가 있어 참고용" : ""}</div></div>`;
 }
 const LVTXT = {"매우좋음": "아주 좋음", "좋음": "좋음", "보통": "보통", "나쁨": "나쁨", "매우나쁨": "아주 나쁨"};
 const lvTxt = v => LVTXT[v] || v || "";
@@ -637,19 +658,20 @@ function detail(s) {
   const facs = [["toilet", "화장실"], ["flush_toilet", "수세식"], ["water", "개수대"], ["shower", "샤워"],
     ["free_parking", "무료주차"], ["free", "무료"], ["cooking_ok", "취사 가능"]]
     .filter(([k]) => f[k]).map(([k, n]) => `<span class="${f[k] === "no" ? "n" : "y"}">${f[k] === "near" ? "근처 " : ""}${n}</span>`).join("");
-  const idx = s.index ? `<div class="sec"><b>날짜별 낚시 여건 · ${esc(s.index.name)} ${esc(s.index.type)} 기준(${s.index.km}km)</b><div class="meta" style="margin-bottom:4px">국립해양조사원 바다낚시지수${META.index_at ? ` · ${esc(META.index_at)} 기준` : ""} · 금지구역·야영 규정은 출발 전 지자체 안내 확인</div>
-    <div class="idxwrap"><table class="idx"><tr><th>날짜</th><th></th><th>어종</th><th>낚시</th><th>물때</th></tr>${
-      s.index.rows.slice(0, 10).map(r => `<tr><td>${esc(String(r.date || "").slice(5).replace("-", "/"))}</td><td>${esc(r.noon || "")}</td><td>${esc(r.fish || "")}</td><td class="lv ${lvCls(r.index)}">${esc(lvTxt(r.index))}</td><td>${esc(r.tide || "")}</td></tr>`).join("")
+  const days_ = idxDays(s);
+  const idx = days_.length ? `<div class="sec"><b>날짜별 낚시 여건 · ${esc(stName(s))} ${esc(s.index.type)} 기준(${s.index.km}km)</b><div class="meta" style="margin-bottom:4px">국립해양조사원 바다낚시지수${META.index_at ? ` · ${esc(META.index_at)} 기준` : ""} · 금지구역·야영 규정은 출발 전 지자체 안내 확인</div>
+    <div class="idxwrap"><table class="idx"><tr><th>날짜</th><th>낚시 여건</th><th>물때</th><th>파고</th><th>좋은 어종</th></tr>${
+      days_.map(d => `<tr><td>${dLabel(d.d)}</td><td class="lv ${lvCls(dayBest(d).i)}">${esc(partsTxt(d) || lvTxt(d.p[0].i))}</td><td>${esc(dayBest(d).t)}</td><td>${esc(waveTxt(d))}</td><td>${esc(goodFish(d, 3) || "-")}</td></tr>`).join("")
     }</table></div></div>` : "";
   el.innerHTML = `${s.feat ? `<span class="tag tfeat"><i class="st">★</i> ${esc(s.feat)}</span>` : ""}<h3>${esc(s.name)}</h3>
     <div>${s.fishing ? '<span class="tag tf">낚시</span>' : ""}${s.chabak ? '<span class="tag tc">차박</span>' : ""}<span class="meta">${esc(s.region)} · ${esc(s.kind)}${d != null ? ` · <b style="color:var(--me)">${fmtKm(d)}</b>` : ""}</span></div>
+    ${todayBox(s)}
     <div class="acts">
       <a class="act main" href="${esc(L_.route)}" target="_blank" rel="noopener"><span>🧭</span>길찾기</a>
       <a class="act" href="${esc(L_.kakao)}" target="_blank" rel="noopener"><span>🗺️</span>카카오맵</a>
       <a class="act" href="${esc(L_.naver)}" target="_blank" rel="noopener"><span>🅽</span>네이버</a>
       <button class="act" type="button" data-copy><span>📋</span>주소</button>
     </div>
-    ${s.today ? `<div class="sec"><b>오늘 낚시 여건 (물때·파도·바람·수온 등 종합)</b><span class="lv ${lvCls(s.today.index)}">낚시하기 ${esc(lvTxt(s.today.index))}</span> ${esc(s.today.fish || "")} · ${esc(s.today.tide || "")}</div>` : ""}
     ${speciesHTML(s)}
     ${s.warnings.length ? `<div class="sec warn"><b>주의</b>${s.warnings.map(esc).join("<br>")}</div>` : ""}
     ${facs ? `<div class="sec fac"><b>편의시설</b>${facs}</div>` : ""}
@@ -1374,6 +1396,14 @@ initStore().then(s => { store = s; refreshMine(); });
 .pop h3{margin-bottom:0}
 .pop h3+div{margin-top:0;line-height:18px}
 .pop .acts{margin:14px 0 0}
+.tdy{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--chip,rgba(127,127,127,.1));border:1px solid var(--line);font-size:13px;line-height:1.5}
+.tdy-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.tdy-h b{font-size:15px}
+.tdy.g .tdy-h b{color:var(--ok)} .tdy.b .tdy-h b{color:var(--warn)}
+.tdy-h span{color:var(--muted);font-size:12.5px}
+.tdy-m{margin-top:2px;word-break:keep-all}
+.tdy-s{margin-top:4px;color:var(--muted);font-size:11.5px;word-break:keep-all}
+.tdy+.acts{margin-top:12px}
 .pop .sec{margin-top:6px}
 .pop .acts+.sec{margin-top:12px}
 .pop .sec>b{margin-bottom:2px}
