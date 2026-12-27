@@ -53,6 +53,25 @@ def is_inland(region):
     return sgg in INLAND_SIGUNGU.get(parts[0], "").split()
 
 
+TERRAIN_TAGS = ("테트라포드", "석축", "갯바위", "난간 있음", "데크·잔교", "발판 편함", "테트라포드 없음",
+                "밑걸림 많음", "밑걸림 적음", "추락·미끄럼 주의", "밀물 고립 주의")
+
+
+def spot_terrain(p, fixed):
+    """낚시 자리 정보. data/terrain.json(사람이 읽고 분류한 값)이 있으면 그것을, 없으면 영상 추출값을 쓴다."""
+    if not p["fishing"]:
+        return None
+    f = fixed.get(p["key"])
+    if f:
+        return {"t": [t for t in f.get("tags") or [] if t in TERRAIN_TAGS], "q": f.get("quote") or "",
+                "b": f.get("beginner") or False}
+    tr = p.get("terr")
+    if not tr or not (tr["tags"] or tr["note"]):
+        return None
+    return {"t": [t for t in TERRAIN_TAGS if tr["tags"].get(t)], "q": tr["note"],
+            "b": tr["yes"] > 0 and tr["no"] == 0}
+
+
 _LV = {"매우좋음": 5, "좋음": 4, "보통": 3, "나쁨": 2, "매우나쁨": 1}
 
 
@@ -339,7 +358,16 @@ def main():
         p["tips"] += [t for t in s.get("tips") or [] if t not in p["tips"]]
         p["warnings"] += [t for t in s.get("warnings") or [] if t not in p["warnings"]]
         p["reviews"] += s.get("reviews") or []
+        tr = p.setdefault("terr", {"tags": Counter(), "yes": 0, "no": 0, "note": ""})
+        tr["tags"].update(x for x in s.get("terrain") or [] if x in TERRAIN_TAGS)
+        if s.get("beginner") is True:
+            tr["yes"] += 1
+        elif s.get("beginner") is False:
+            tr["no"] += 1
+        if s.get("terrain_note") and not tr["note"]:
+            tr["note"] = str(s["terrain_note"]).strip()[:120]
     save_json(GEO_CACHE, geo)
+    terrain_fixed = load_json(os.path.join(DATA, "terrain.json"), {})
 
     # 바다낚시지수 지점
     idx = load_json(INDEX_FILE, {})
@@ -376,6 +404,7 @@ def main():
             "aliases": ", ".join(sorted(a for a in p["aliases"] if a != p["name"]))[:100],
             "points": p["points"][:12],
             "index": near,
+            "terrain": spot_terrain(p, terrain_fixed),
         })
     save_json(TOILET_CACHE, tcache)
     spots.sort(key=lambda s: (-s["videos_n"], -s["good"]))

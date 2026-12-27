@@ -35,6 +35,11 @@ SYSTEM = """너는 한국 바다낚시·차박 유튜브 영상 정보를 장소
 - view: 뷰 특징 짧게(예: "바다 앞", "일몰", "오션뷰", "계곡").
 - tips: 실전 팁 짧은 문장 최대 5개(추천 채비, 시즌, 좋은 시간대, 주차 위치 등).
 - warnings: 금지·위험·민원 정보 최대 5개(낚시 금지구역, 야영·취사 금지, 테트라포드 위험, 주차장법 등). 근거가 있을 때만.
+- terrain: 낚시 자리의 지형. 영상·설명·댓글에 근거가 있을 때만, 아래 낱말 중 해당하는 것만 그대로 고른다.
+  "테트라포드", "석축", "갯바위", "난간 있음", "데크·잔교", "발판 편함", "테트라포드 없음", "밑걸림 많음", "밑걸림 적음", "추락·미끄럼 주의", "밀물 고립 주의". 근거 없으면 빈 배열.
+- terrain_note: terrain이나 beginner의 근거가 된 문장 하나(60자 이내). 없으면 "".
+- beginner: 낚시 자리로서 초보·가족·아이와 하기 좋다고 직접 말했거나, 난간·데크·계단식이거나 발판이 편하고 안전하다는 근거가 있으면 true.
+  테트라포드나 갯바위로 내려가야만 낚시가 되거나 위험하다는 지적이 주된 곳이면 false. 근거 없으면 null. 화장실·주차가 편하다는 것만으로는 true가 아니다.
 - reviews: 그 장소에 대한 시청자 경험담 댓글 번호와 평가. good(좋았다/잘 잡혔다), bad(꽝/별로/금지), mixed.
 - 장소가 하나도 없으면 spots를 빈 배열로.
 결과는 report_spots 도구로 보고한다."""
@@ -57,6 +62,9 @@ TOOL = {
                 "view": {"type": "array", "items": {"type": "string"}},
                 "tips": {"type": "array", "items": {"type": "string"}},
                 "warnings": {"type": "array", "items": {"type": "string"}},
+                "terrain": {"type": "array", "items": {"type": "string"}},
+                "terrain_note": {"type": "string"},
+                "beginner": {"type": ["boolean", "null"]},
                 "reviews": {"type": "array", "items": {"type": "object", "properties": {
                     "comment": {"type": "integer"}, "verdict": {"type": "string", "enum": ["good", "bad", "mixed"]}},
                     "required": ["comment", "verdict"]}},

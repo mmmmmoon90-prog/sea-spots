@@ -399,6 +399,7 @@ table.idx td,table.idx th{border-bottom:1px solid var(--line);padding:4px 5px;te
       <button class="chip featc" data-g="opt" data-v="feat" id="featChip" hidden><i class="st">★</i> 이번 주 추천</button>
       <button class="chip" data-g="opt" data-v="fish">🎣 낚시</button>
       <button class="chip" data-g="opt" data-v="camp">🚐 차박</button>
+      <button class="chip" data-g="opt" data-v="beg">🔰 초보 추천</button>
       <button class="chip" data-g="opt" data-v="good">👍 후기 좋음</button>
       <button class="chip" data-g="opt" data-v="toilet">🚻 화장실</button>
       <button class="chip" data-g="opt" data-v="water">🚰 개수대</button>
@@ -528,6 +529,14 @@ function todayIndex(s) {
   const d = idxDays(s)[0]; if (!d) return null;
   const b = dayBest(d);
   return {index: b.i, tide: b.t, fish: d.p.some(p => p.all) ? "" : (b.g || [])[0] || ""};
+}
+// 낚시 자리(지형)·초보 추천 — 영상·댓글에 근거가 있는 곳만
+const isBeg = s => !!(s.terrain && s.terrain.b);
+const begTag = s => isBeg(s) ? '<span class="tag tb">초보 추천</span>' : "";
+function terrainHTML(s) {
+  const t = s.terrain; if (!t || !((t.t || []).length || t.q)) return "";
+  const where = typeof t.b === "string" ? ` · 초보 추천 자리: ${esc(t.b)}` : "";
+  return `<div class="sec terr"><b>낚시 자리${where}</b>${(t.t || []).length ? `<div class="terr-t">${t.t.map(x => `<span class="${/없음|편함|난간|데크|적음/.test(x) ? "y" : "n"}">${esc(x)}</span>`).join("")}</div>` : ""}${t.q ? `<div class="terr-q">“${esc(t.q)}” <small>영상·댓글 기준</small></div>` : ""}</div>`;
 }
 // 날짜별 요약(오늘 이후)
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
@@ -664,7 +673,7 @@ function detail(s) {
       days_.map(d => `<tr><td>${dLabel(d.d)}</td><td class="lv ${lvCls(dayBest(d).i)}">${esc(partsTxt(d) || lvTxt(d.p[0].i))}</td><td>${esc(dayBest(d).t)}</td><td>${esc(waveTxt(d))}</td><td>${esc(goodFish(d, 3) || "-")}</td></tr>`).join("")
     }</table></div></div>` : "";
   el.innerHTML = `${s.feat ? `<span class="tag tfeat"><i class="st">★</i> ${esc(s.feat)}</span>` : ""}<h3>${esc(s.name)}</h3>
-    <div>${s.fishing ? '<span class="tag tf">낚시</span>' : ""}${s.chabak ? '<span class="tag tc">차박</span>' : ""}<span class="meta">${esc(s.region)} · ${esc(s.kind)}${d != null ? ` · <b style="color:var(--me)">${fmtKm(d)}</b>` : ""}</span></div>
+    <div>${s.fishing ? '<span class="tag tf">낚시</span>' : ""}${s.chabak ? '<span class="tag tc">차박</span>' : ""}${begTag(s)}<span class="meta">${esc(s.region)} · ${esc(s.kind)}${d != null ? ` · <b style="color:var(--me)">${fmtKm(d)}</b>` : ""}</span></div>
     ${todayBox(s)}
     <div class="acts">
       <a class="act main" href="${esc(L_.route)}" target="_blank" rel="noopener"><span>🧭</span>길찾기</a>
@@ -673,6 +682,7 @@ function detail(s) {
       <button class="act" type="button" data-copy><span>📋</span>주소</button>
     </div>
     ${speciesHTML(s)}
+    ${terrainHTML(s)}
     ${s.warnings.length ? `<div class="sec warn"><b>주의</b>${s.warnings.map(esc).join("<br>")}</div>` : ""}
     ${facs ? `<div class="sec fac"><b>편의시설</b>${facs}</div>` : ""}
     ${s.toilets.length ? `<div class="sec"><b>근처 공중화장실</b>${s.toilets.map(t => `${esc(t.name)} ${t.m}m`).join(" · ")}</div>` : ""}
@@ -1040,7 +1050,7 @@ function visible() {
     words.every(w => s.hay.includes(w) || (mineOf(s).memo || "").toLowerCase().includes(w)) &&
     (!o.has("toilet") || hasToilet(s)) && (!o.has("water") || s.fac.water === "yes") &&
     (!o.has("free") || s.fac.free === "yes") && (!o.has("good") || s.good > s.bad) &&
-    (!o.has("feat") || s.feat) &&
+    (!o.has("feat") || s.feat) && (!o.has("beg") || isBeg(s)) &&
     (!o.has("idx") || (s.today && (LV[s.today.index] || 0) >= 4)) &&
     (!o.has("done") || mineOf(s).visited) && (!o.has("todo") || !mineOf(s).visited));
   if (state.sort === "near" && me) out.sort((a, b) => distKm(a) - distKm(b));
@@ -1054,7 +1064,7 @@ function render(redraw) {
   $("count").textContent = `${shown.length.toLocaleString()}곳` + (done ? ` · 가본 곳 ${done}` : "");
   $("list").innerHTML = fishCard(shown) + shown.slice(0, 300).map(s => `<button type="button" class="item${s.id === selId ? " on" : ""}" data-id="${s.id}">
     <div class="hd"><span class="name">${esc(s.name)} ${mineOf(s).visited ? '<span class="tag td">✓</span>' : ""}</span><span class="km">${fmtKm(distKm(s))}</span></div>
-    <div class="meta">${s.feat ? `<span class="tag tfeat"><i class="st">★</i> ${esc(s.feat)}</span>` : ""}${s.fishing ? '<span class="tag tf">낚시</span>' : ""}${s.chabak ? '<span class="tag tc">차박</span>' : ""}${esc(s.region)} · ${esc(s.kind)}</div>
+    <div class="meta">${s.feat ? `<span class="tag tfeat"><i class="st">★</i> ${esc(s.feat)}</span>` : ""}${s.fishing ? '<span class="tag tf">낚시</span>' : ""}${s.chabak ? '<span class="tag tc">차박</span>' : ""}${begTag(s)}${esc(s.region)} · ${esc(s.kind)}</div>
     <div class="icons">${hasToilet(s) ? "🚻 " : ""}${s.fac.water === "yes" ? "🚰 " : ""}${s.fac.free === "yes" ? "무료 " : ""}${s.good ? `👍${s.good} ` : ""}${s.bad ? `👎${s.bad} ` : ""}${s.today ? `<span class="lv ${lvCls(s.today.index)}">🎣 오늘 ${esc(lvTxt(s.today.index))}</span> ` : ""}${fishLine(s)}</div>
     ${mineOf(s).memo ? `<div class="memo-line">📝 ${esc(mineOf(s).memo)}</div>` : ""}</button>`).join("")
     + (shown.length > 300 ? `<p style="padding:14px 18px;color:var(--muted);font-size:13px">300곳까지 보여줘요. 검색이나 필터로 좁혀 보세요.</p>` : "")
@@ -1404,6 +1414,12 @@ initStore().then(s => { store = s; refreshMine(); });
 .tdy-m{margin-top:2px;word-break:keep-all}
 .tdy-s{margin-top:4px;color:var(--muted);font-size:11.5px;word-break:keep-all}
 .tdy+.acts{margin-top:12px}
+.tb{background:var(--ok-bg);color:var(--ok)}
+.terr-t{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+.terr-t span{font-size:12.5px;font-weight:700;border-radius:20px;padding:2px 10px;line-height:1.5}
+.terr-t .y{background:var(--ok-bg);color:var(--ok)} .terr-t .n{background:var(--warn-bg);color:var(--warn)}
+.terr-q{font-size:13px;line-height:1.55;word-break:keep-all}
+.terr-q small{color:var(--muted);font-size:11.5px;white-space:nowrap}
 .pop .sec{margin-top:6px}
 .pop .acts+.sec{margin-top:12px}
 .pop .sec>b{margin-bottom:2px}
