@@ -398,15 +398,9 @@ table.idx td,table.idx th{border-bottom:1px solid var(--line);padding:4px 5px;te
     <div class="chips" id="chips">
       <select id="fishsel" aria-label="어종으로 찾기"><option value="">🐟 어종 전체</option></select>
       <button class="chip featc" data-g="opt" data-v="feat" id="featChip" hidden><i class="st">★</i> 이번 주 추천</button>
+      <button class="chip festc" data-g="opt" data-v="fest" id="festChip" hidden>❄️ 겨울 축제</button>
       <button class="chip" data-g="opt" data-v="beg">🔰 초보 추천</button>
-      <button class="chip" data-g="opt" data-v="fish">🎣 낚시</button>
-      <button class="chip" data-g="opt" data-v="camp">🚐 차박</button>
-      <button class="chip" data-g="opt" data-v="good">👍 후기 좋음</button>
-      <button class="chip" data-g="opt" data-v="toilet">🚻 화장실</button>
-      <button class="chip" data-g="opt" data-v="water">🚰 개수대</button>
-      <button class="chip" data-g="opt" data-v="free">무료</button>
-      <button class="chip" data-g="opt" data-v="done">✓ 가본 곳</button>
-      <button class="chip" data-g="opt" data-v="todo">안 가본 곳</button>
+      <button class="chip fltc" id="fltChip" type="button" aria-haspopup="dialog">필터</button>
     </div>
   </div>
   <aside id="side">
@@ -837,13 +831,103 @@ if (MOBILE) {
 
 // ---------- 필터·정렬 ----------
 const state = {layer: "all", opt: new Set(), sort: "rec", fish: null};
+// 기본 조건은 '필터' 창에서 여러 개를 한꺼번에 고른다 (2026-12-28)
+const FLT = [["종류", [["fish", "🎣 낚시"], ["camp", "🚐 차박"]]], ["편의시설", [["toilet", "🚻 화장실"], ["water", "🚰 개수대"], ["free", "무료"]]], ["평가", [["good", "👍 후기 좋음"]]], ["내 기록", [["done", "✓ 가본 곳"], ["todo", "안 가본 곳"]]]];
+const FLT_KEYS = FLT.flatMap(g => g[1].map(o => o[0]));
+function toggleOpt(v) {
+  const o = state.opt;
+  if (o.has(v)) o.delete(v); else { o.add(v); if (v === "done") o.delete("todo"); if (v === "todo") o.delete("done"); }
+  if (v === "fest" && o.has("fest")) { o.clear(); o.add("fest"); } else if (v !== "fest") o.delete("fest");
+  syncOpts();
+}
+function syncOpts() {
+  document.querySelectorAll('.chip[data-g="opt"]').forEach(x => x.classList.toggle("on", state.opt.has(x.dataset.v)));
+  document.querySelectorAll("#fsheet .fs-o button").forEach(x => { const on = state.opt.has(x.dataset.v); x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+  const n = FLT_KEYS.filter(k => state.opt.has(k)).length, c = $("fltChip");
+  c.innerHTML = `필터${n ? ` <b>${n}</b>` : ""}`; c.classList.toggle("on", n > 0);
+  const ok = document.querySelector("#fsheet .fs-ok"); if (ok) ok.textContent = `${(state.opt.has("fest") ? festsOn() : visible()).length.toLocaleString()}곳 보기`;
+}
+document.body.insertAdjacentHTML("beforeend", `<div id="fsheet" hidden><div class="fs-bg"></div><div class="fs-box" role="dialog" aria-modal="true" aria-label="필터">
+  <div class="fs-h"><b>필터</b><button type="button" class="fs-x" aria-label="닫기">✕</button></div>
+  ${FLT.map(([t, os]) => `<div class="fs-g"><h5>${t}</h5><div class="fs-o">${os.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="false">${l}</button>`).join("")}</div></div>`).join("")}
+  <div class="fs-f"><button type="button" class="fs-reset">초기화</button><button type="button" class="fs-ok">보기</button></div></div></div>`);
+function openFilters() { $("fsheet").hidden = false; syncOpts(); track("필터 창 열기"); }
+function closeFilters() { $("fsheet").hidden = true; }
+$("fsheet").addEventListener("click", e => {
+  if (e.target.closest(".fs-bg, .fs-x, .fs-ok")) { closeFilters(); return; }
+  if (e.target.closest(".fs-reset")) { FLT_KEYS.forEach(k => state.opt.delete(k)); syncOpts(); render(true); return; }
+  const b = e.target.closest(".fs-o button"); if (!b) return;
+  toggleOpt(b.dataset.v); track("필터-" + b.textContent.trim()); render(true); syncOpts();
+});
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("fsheet").hidden) closeFilters(); });
+// ---------- 겨울 얼음낚시 축제 (2026-12-28) — 공식 출처로 확인한 것만, 끝난 축제는 자동으로 숨김 ----------
+const FESTS = [{"name":"화천산천어축제","short":"화천 산천어","region":"강원 화천군","fish":"산천어","start":"2027-01-09","end":"2027-01-31","lat":38.10934,"lon":127.71002,"addr":"강원 화천군 화천읍 중리 196","price":"얼음낚시 25,000원(우대 20,000원) · 15,000원 상당 상품권·교환권 제공 · 초등학생 미만 무료","notes":["산천어는 1인 4마리까지","예약 낚시터 온라인 예매는 12월 31일 15시에 시작 예정","결빙 상황에 따라 일정이 바뀔 수 있다고 공지함"],"url":"https://www.narafestival.com/","src":"축제 공식 홈페이지","chk":"12월 28일"},{"name":"평창송어축제","short":"평창 송어","region":"강원 평창군","fish":"송어","start":"2027-01-08","end":"2027-02-09","lat":37.63311,"lon":128.55698,"addr":"강원 평창군 진부면 경강로 3562","hours":"09:00~17:00 (2월 9일은 14시까지)","price":"얼음낚시 25,000원(초등학생 20,000원) · 종합권 43,000원 · 미취학은 보호자와 함께면 무료","notes":["생미끼·훌치기·메탈견지는 금지","송어는 하루 1인 2마리까지","낚싯대와 의자는 가져가거나 현장에서 구매","매표는 16시에 마감"],"url":"https://www.festival700.or.kr/","src":"축제 공식 홈페이지","chk":"12월 28일"},{"name":"홍천강 꽁꽁축제","short":"홍천강 꽁꽁","region":"강원 홍천군","fish":"송어","start":"2027-01-08","end":"2027-01-24","lat":37.68814,"lon":127.88673,"addr":"강원 홍천군 홍천읍 신장대리 85","notes":["요금과 운영 시간은 공식 홈페이지에서 확인"],"url":"https://www.hccf.or.kr/","src":"홍천문화재단 홈페이지","chk":"12월 28일"},{"name":"강화 길상낚시터 빙어축제","short":"강화 길상 빙어","region":"인천 강화군","fish":"빙어","start":"2026-12-25","end":"2027-03-01","lat":37.62546,"lon":126.49995,"addr":"인천 강화군 길상면 초지로 453","hours":"주말·공휴일 3부제 08:00~11:30 / 12:00~15:00 / 15:00~18:00 (평일은 따로 운영)","price":"성인 15,000원 · 초등학생 이하 10,000원 (1부 온라인 예약은 1월 31일까지 2,000원 할인)","notes":["낚시 용품은 입장료에 없고 현장 매점에서 구입","잡은 빙어는 가져갈 수 있음","난로가 있는 쉼터와 먹거리 매점이 있음","문의 032-937-6497"],"url":"https://camfit.co.kr/experience/6b053262af7c4ebc10968690","urlName":"예약 페이지","src":"운영자가 올린 예약 페이지(캠핏)","chk":"12월 28일"},{"name":"강화빙어축제(황청)","short":"강화 황청 빙어","region":"인천 강화군","fish":"빙어","start":"2026-12-24","end":"2027-02-28","lat":37.71476,"lon":126.36486,"addr":"인천 강화군 내가면 황청포구로443번길 90","notes":["얼음 위가 아니라 물 위 구조물에서 하는 빙어낚시","먹거리는 따로 없음","반려동물은 들어갈 수 없음","출발 전에 전화로 확인해 달라고 안내함 (010-3459-2266)"],"url":"https://www.ganghwafestival.com/","src":"축제 공식 홈페이지 공지","chk":"12월 28일"}];
+const festsOn = () => FESTS.filter(f => f.end >= kstToday());
+const dayDiff = (a, b) => Math.round((new Date(b + "T00:00:00Z") - new Date(a + "T00:00:00Z")) / 864e5);
+function festStatus(f) {
+  const t = kstToday();
+  if (f.tbd) return {t: "개최 미정", c: ""};
+  if (t < f.start) { const n = dayDiff(t, f.start); return {t: n === 1 ? "내일 개막" : `${n}일 뒤 개막`, c: ""}; }
+  return {t: "진행 중", c: "g"};
+}
+const festTerm = f => `${dLabel(f.start)}~${dLabel(f.end)}`;
+function festDetail(f) {
+  const el = document.createElement("div"); el.className = "pop";
+  const st = festStatus(f), nm = encodeURIComponent(f.name), d = me ? distKm(f) : null;
+  el.innerHTML = `<span class="tag tfs">❄️ 겨울 축제</span><h3>${esc(f.name)}</h3>
+    <div><span class="meta">${esc(f.region)} · ${esc(f.fish)} 얼음낚시${d != null ? ` · <b style="color:var(--me)">${fmtKm(d)}</b>` : ""}</span></div>
+    <div class="tdy ${st.c}"><div class="tdy-h"><b>${esc(st.t)}</b><span>${esc(festTerm(f))}</span></div>
+      ${f.hours ? `<div class="tdy-m">운영 ${esc(f.hours)}</div>` : ""}${f.price ? `<div class="tdy-m">요금 ${esc(f.price)}</div>` : ""}
+      <div class="tdy-s">얼음 상태와 날씨에 따라 일정이 바뀔 수 있어요 · ${esc(f.chk)} 확인 · 출처: ${esc(f.src)}</div></div>
+    <div class="acts">
+      <a class="act main" href="https://map.kakao.com/link/to/${nm},${f.lat},${f.lon}" target="_blank" rel="noopener"><span>🧭</span>길찾기</a>
+      <a class="act" href="https://map.kakao.com/link/map/${nm},${f.lat},${f.lon}" target="_blank" rel="noopener"><span>🗺️</span>카카오맵</a>
+      <a class="act" href="${esc(f.url)}" target="_blank" rel="noopener"><span>🔗</span>${esc(f.urlName || "공식 안내")}</a>
+      <button class="act" type="button" data-copy><span>📋</span>주소</button>
+    </div>
+    ${(f.notes || []).length ? `<div class="sec"><b>알아두기</b>${f.notes.map(x => "· " + esc(x)).join("<br>")}</div>` : ""}
+    <div class="sec"><b>주소</b>${esc(f.addr)}</div>
+    <button type="button" class="fest-shop">🧊 빙어·얼음낚시 준비물 보기</button>`;
+  el.querySelector("[data-copy]").onclick = () => copyText(f.addr);
+  el.querySelector(".fest-shop").onclick = () => { track("축제-준비물"); if (detailOn) closeDetail(); map.closePopup(); showPanel("shop"); setTimeout(() => { const h = document.getElementById("shop-ice"); if (h) h.scrollIntoView({block: "start"}); }, 80); };
+  el.querySelectorAll("a.act").forEach(a => a.addEventListener("click", () => track("축제-" + a.textContent.trim())));
+  return el;
+}
+function openFest(f) {
+  track("축제-" + f.name);
+  if (!MOBILE) { map.setView([f.lat, f.lon], Math.max(map.getZoom(), 11)); setTimeout(() => f.marker.openPopup(), 250); return; }
+  select(null); detailS = null;
+  $("dbody").innerHTML = ""; $("dbody").appendChild(festDetail(f)); $("dbody").scrollTop = 0;
+  det.style.setProperty("--doff", "0px"); det.classList.add("on"); side.classList.add("away");
+  if (!detailOn) history.pushState({detail: 1}, "");
+  detailOn = true;
+  requestAnimationFrame(() => {
+    const z = Math.max(map.getZoom(), 11), h = det.offsetHeight;
+    const p = map.project([f.lat, f.lon], z).add([0, (h - $("top").offsetHeight) / 2]);
+    map.setView(map.unproject(p, z), z, {animate: true});
+  });
+}
+const festLayer = L.layerGroup().addTo(map);
+festsOn().forEach(f => {
+  f.marker = L.marker([f.lat, f.lon], {zIndexOffset: 400, icon: L.divIcon({className: "fpin", iconSize: [34, 34], iconAnchor: [17, 34], popupAnchor: [0, -34], html: `<div class="pin fest"><b>❄️</b></div><span class="plabel pl-fest">${esc(f.short)}</span>`})}).addTo(festLayer);
+  if (MOBILE) f.marker.on("click", () => openFest(f));
+  else f.marker.bindPopup(() => festDetail(f), {maxWidth: 340, autoPanPaddingTopLeft: [16, 16], autoPanPaddingBottomRight: [16, 16]});
+});
+if (festsOn().length) $("festChip").hidden = false;
+function renderFest(redraw) {
+  const fs = festsOn().slice().sort((a, b) => (a.start > kstToday()) - (b.start > kstToday()) || a.start.localeCompare(b.start));
+  if (redraw) { cluster.clearLayers(); featLayer.clearLayers(); }
+  $("count").textContent = `겨울 축제 ${fs.length}곳`;
+  $("list").innerHTML = fs.map(f => { const st = festStatus(f); return `<button type="button" class="item fitem" data-f="${FESTS.indexOf(f)}">
+    <div class="hd"><span class="name">${esc(f.name)}</span><span class="km">${fmtKm(me ? distKm(f) : null)}</span></div>
+    <div class="meta"><span class="tag ${st.c === "g" ? "tb" : "tfs"}">${esc(st.t)}</span>${esc(f.region)} · ${esc(f.fish)}</div>
+    <div class="icons">${esc(festTerm(f))}</div></button>`; }).join("");
+  if (redraw && fs.length) map.fitBounds(L.latLngBounds(fs.map(f => [f.lat, f.lon])), {maxZoom: 11, paddingTopLeft: [40, MOBILE ? $("top").offsetHeight + 30 : 60], paddingBottomRight: [40, 40 + sheetShown()]});
+}
 $("chips").addEventListener("click", e => {
   const c = e.target.closest(".chip"); if (!c) return;
-  {
-    const v = c.dataset.v;
-    if (state.opt.has(v)) state.opt.delete(v); else { state.opt.add(v); if (v === "done") state.opt.delete("todo"); if (v === "todo") state.opt.delete("done"); }
-    document.querySelectorAll('.chip[data-g="opt"]').forEach(x => x.classList.toggle("on", state.opt.has(x.dataset.v)));
-  }
+  if (c.id === "fltChip") { openFilters(); return; }
+  toggleOpt(c.dataset.v); track("필터-" + c.textContent.trim());
   render(true);
 });
 document.querySelectorAll(".sort").forEach(b => b.addEventListener("click", () => {
@@ -1071,6 +1155,7 @@ function visible() {
   return out;
 }
 function render(redraw) {
+  if (state.opt.has("fest")) { renderFest(redraw); return; }
   const shown = visible();
   if (redraw) { cluster.clearLayers(); featLayer.clearLayers(); cluster.addLayers(shown.filter(s => !s.feat).map(s => s.marker)); shown.filter(s => s.feat).forEach(s => featLayer.addLayer(s.marker)); }
   const done = SPOTS.filter(s => mineOf(s).visited).length;
@@ -1095,6 +1180,7 @@ function refreshMine() {
 }
 $("list").addEventListener("click", e => {
   const el = e.target.closest(".item"); if (!el) return;
+  if (el.classList.contains("fitem")) { openFest(FESTS[+el.dataset.f]); return; }
   const s = SPOTS[+el.dataset.id];
   if (MOBILE) { showOnMap(s, () => openDetail(s)); return; }
   document.querySelectorAll(".item.on").forEach(x => x.classList.remove("on")); el.classList.add("on");
@@ -1445,6 +1531,31 @@ initStore().then(s => { store = s; refreshMine(); });
 .tdy-s{margin-top:4px;color:var(--muted);font-size:11.5px;word-break:keep-all}
 .tdy+.acts{margin-top:12px}
 .tb{background:var(--ok-bg);color:var(--ok)}
+.tfs{background:#e3f0ff;color:#1b62b8}
+.pin.fest{background:#e3f0ff;border:2.5px solid #2b7cff;width:34px;height:34px}
+.pin.fest b{font-size:16px}
+.fpin .plabel.pl-fest{background:#1b62b8;color:#fff}
+.chip.festc{background:#e3f0ff;border-color:#bcd8fb;color:#1b62b8}
+.chip.festc.on{background:#1b62b8;border-color:#1b62b8;color:#fff}
+.chip.fltc b{display:inline-block;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:#fff;color:var(--me);font-size:11px;text-align:center;margin-left:3px;vertical-align:1px}
+.fest-shop{display:block;width:100%;margin-top:12px;font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px;cursor:pointer}
+#fsheet{position:fixed;inset:0;z-index:3000}
+#fsheet[hidden]{display:none}
+#fsheet .fs-bg{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+#fsheet .fs-box{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;background:var(--panel);color:var(--ink);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+@media (min-width:761px){#fsheet .fs-box{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:380px;border-radius:20px;padding:20px}}
+#fsheet .fs-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+#fsheet .fs-h b{font-size:17px}
+#fsheet .fs-x{width:36px;height:36px;border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;margin-right:-8px}
+#fsheet h5{margin:14px 0 8px;font-size:12.5px;font-weight:700;color:var(--muted)}
+#fsheet .fs-o{display:flex;flex-wrap:wrap;gap:8px}
+#fsheet .fs-o button{font:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 14px;cursor:pointer}
+#fsheet .fs-o button.on{background:var(--me);border-color:var(--me);color:#fff}
+#fsheet .fs-f{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:20px}
+#fsheet .fs-f button{font:inherit;font-size:15px;font-weight:700;border-radius:12px;padding:13px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#fsheet .fs-f .fs-ok{background:var(--me);border-color:var(--me);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.tfs,.chip.festc:not(.on),.pin.fest){background:#17304f;color:#9cc7ff}:root:not([data-theme="light"]) .chip.festc:not(.on){border-color:#2a4f7e}}
+:root[data-theme="dark"] :is(.tfs,.chip.festc:not(.on),.pin.fest){background:#17304f;color:#9cc7ff}:root[data-theme="dark"] .chip.festc:not(.on){border-color:#2a4f7e}
 .pop details.fold{margin-top:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.6}
 .pop details.fold+details.fold{margin-top:0;border-top:0}
 .pop details.fold>summary,.pop details.more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;font-weight:700;-webkit-tap-highlight-color:transparent}
