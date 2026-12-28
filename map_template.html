@@ -676,6 +676,7 @@ function detail(s) {
   const ev = s.good || s.bad ? `👍 좋음 ${s.good} · 👎 별로 ${s.bad}` : "";
   const viewEv = s.view.length || ev ? `<div class="sec"><b>${[s.view.length && "뷰", ev && "다녀온 사람들 평가"].filter(Boolean).join(" · ")}</b>${[s.view.length && esc(s.view.join(", ")), ev].filter(Boolean).join(" · ")}</div>` : "";
   const m0 = mineOf(s), mineOpen = m0.visited || m0.memo;
+  const rkFar = d != null && d > 2;
   el.innerHTML = `${s.feat ? `<span class="tag tfeat"><i class="st">★</i> ${esc(s.feat)}</span>` : ""}<h3>${esc(s.name)}</h3>
     <div>${s.fishing ? '<span class="tag tf">낚시</span>' : ""}${s.chabak ? '<span class="tag tc">차박</span>' : ""}${begTag(s)}<span class="meta">${esc(s.region)} · ${esc(s.kind)}${d != null ? ` · <b style="color:var(--me)">${fmtKm(d)}</b>` : ""}</span></div>
     ${todayBox(s)}
@@ -685,6 +686,7 @@ function detail(s) {
       <a class="act" href="${esc(L_.naver)}" target="_blank" rel="noopener"><span>🅽</span>네이버</a>
       <button class="act" type="button" data-copy><span>📋</span>주소</button>
     </div>
+    ${RANK_API && sidoOf(s) ? `<div class="rk${rkFar ? " far" : ""}"><div class="rk-b"><button type="button" data-rk="visit">🚩 오늘 다녀왔어요 <small>+1</small></button><button type="button" data-rk="catch">🎣 오늘 잡았어요 <small>+3</small></button></div>${rkFar ? `<small class="rk-note">현장에 도착하면 눌러 주세요 · 지금 ${fmtKm(d)} 떨어져 있어요</small>` : ""}<div class="rk-fish" hidden><form class="rk-in"><input type="text" maxlength="10" placeholder="물고기 이름 (예: 우럭)" enterkeyhint="send" autocomplete="off" aria-label="잡은 물고기 이름"><button type="submit">보내기</button></form><div class="rk-ph"><label class="rk-pick"><input type="file" accept="image/*" hidden>📷 인증 사진 올리기 <small>선택 · +2점</small></label><div class="rk-prev" hidden><img alt="고른 사진"><button type="button" class="rk-x" aria-label="사진 빼기">✕</button></div><label class="rk-ok" hidden><input type="checkbox"> 사진 속 다른 사람에게 동의를 받았어요</label></div></div><div class="rk-msg" role="status"></div></div>` : ""}
     ${speciesHTML(s)}
     ${terrainHTML(s)}
     ${s.warnings.length ? `<div class="sec warn"><b>주의</b>${s.warnings.map(esc).join("<br>")}</div>` : ""}
@@ -698,7 +700,6 @@ function detail(s) {
     ${gear(s)}
     ${oursHTML(s)}
     <p class="srcnote">장소 정보는 유튜브 낚시·차박 영상과 댓글에서 언급된 내용을 요약한 거예요. 현장 상황과 다를 수 있으니 출발 전에 확인하세요.</p>
-    ${RANK_API && sidoOf(s) ? `<div class="rk"><b>지역 대항전</b><small>${esc(sidoOf(s))} 팀 점수 · 현장 2km 안에서만</small><div class="rk-b"><button type="button" data-rk="visit">🚩 오늘 다녀왔어요 <small>+1</small></button><button type="button" data-rk="catch">🎣 오늘 잡았어요 <small>+3</small></button></div><div class="rk-fish" hidden><form class="rk-in"><input type="text" maxlength="10" placeholder="물고기 이름 (예: 우럭)" enterkeyhint="send" autocomplete="off" aria-label="잡은 물고기 이름"><button type="submit">보내기</button></form><div class="rk-ph"><label class="rk-pick"><input type="file" accept="image/*" hidden>📷 인증 사진 올리기 <small>선택 · +2점</small></label><div class="rk-prev" hidden><img alt="고른 사진"><button type="button" class="rk-x" aria-label="사진 빼기">✕</button></div><label class="rk-ok" hidden><input type="checkbox"> 사진 속 다른 사람에게 동의를 받았어요</label></div></div><div class="rk-msg" role="status"></div></div>` : ""}
     ${RANK_API ? `<div class="sp-ph" hidden><b>인증 사진</b><div class="ph-grid"></div></div>` : ""}
     <details class="fold" data-k="내 기록"${mineOpen ? " open" : ""}><summary>내 기록 <small>가봤어요 체크 · 메모</small></summary><div class="mine"><button class="visit" type="button"></button>
       <textarea placeholder="메모·후기 (예: 우럭 5마리, 화장실 깨끗함, 주말엔 자리 없음)" maxlength="1000"></textarea><div class="saved"></div></div></details>`;
@@ -1246,6 +1247,21 @@ function openPhoto(p, showSpot) {
   v.hidden = false;
 }
 
+// 랭킹 탭에서 바로 인증: 2km 안 가장 가까운 장소의 인증 칸을 연다
+async function rkHere() {
+  const btn = $("rkHere"), msg = $("rkHereMsg");
+  btn.disabled = true; msg.textContent = "현장인지 위치를 확인하는 중…";
+  let pos;
+  try { pos = await rkPos(); } catch (e) { msg.textContent = "위치 확인을 허용해야 인증할 수 있어요. 위치는 확인에만 쓰고 저장하지 않아요."; btn.disabled = false; return; }
+  btn.disabled = false;
+  const near = SPOTS.filter(s => sidoOf(s)).map(s => [rkKm(pos, s), s]).filter(x => x[0] <= 2).sort((a, b) => a[0] - b[0])[0];
+  if (!near) { msg.textContent = "2km 안에 등록된 장소가 없어요. 장소에 도착해서 다시 눌러 주세요."; return; }
+  msg.textContent = ""; track("랭킹-여기서 인증");
+  const s = near[1], go = () => { openDetail(s); setTimeout(() => { const r = document.querySelector(".pop .rk"); if (r) { r.scrollIntoView({block: "center"}); r.classList.add("hl"); setTimeout(() => r.classList.remove("hl"), 1600); } }, 350); };
+  me = me || {lat: pos.latitude, lon: pos.longitude};
+  showPanel(null);
+  if (MOBILE) showOnMap(s, go); else { map.setView([s.lat, s.lon], 13); go(); }
+}
 async function renderRank() {
   const box = $("rankBox"); if (!box) return;
   const R = await loadRank();
@@ -1255,6 +1271,7 @@ async function renderRank() {
   const tab = box.dataset.t || "today", d = R[tab];
   const max = Math.max(1, ...d.regions.map(r => r.score));
   box.innerHTML = `<h2>지역 대항 랭킹</h2><p>낚시·차박 현장(장소 2km 안)에서 장소를 열고 '오늘 다녀왔어요'(+1)나 '오늘 잡았어요'(+3)를 누르면 그 시·도 점수가 올라가요. 잡은 물고기 사진까지 올리면 +2점을 더 받아요. 오늘 순위는 매일 밤 12시에 새로 시작하고, 누적은 계속 쌓여요.</p>
+  <button type="button" class="rk-here" id="rkHere">📍 지금 여기서 인증하기</button><div class="rk-msg" id="rkHereMsg" role="status"></div>
   <div class="rk-tab"><button type="button" data-rt="today" class="${tab === "today" ? "on" : ""}">오늘</button><button type="button" data-rt="all" class="${tab === "all" ? "on" : ""}">누적</button></div>
   ${d.regions.length ? `<div class="rk-seas">${d.seas.map(s => `<span>${esc(s.sea)} <b>${s.score}</b></span>`).join("")}</div>
   <div class="rk-list">${d.regions.map((r, i) => `<div class="rk-row"><span class="rk-n">${i + 1}</span><span class="rk-name">${esc(r.sido)} <small>${esc(r.sea)}</small></span><span class="rk-bar"><i style="width:${Math.round(r.score / max * 100)}%"></i></span><b class="rk-s">${r.score}</b></div>`).join("")}</div>`
@@ -1263,6 +1280,7 @@ async function renderRank() {
   ${PH ? `<h3>인증 사진</h3>${PH.photos.length ? `<div class="ph-grid" id="rkPh">${phGrid(PH.photos)}</div>` : `<p class="rk-empty">아직 올라온 사진이 없어요. 현장에서 '오늘 잡았어요'를 누르고 잡은 물고기 사진을 올려 보세요. +2점을 더 받아요.</p>`}` : ""}`;
   if (PH && PH.photos.length) bindGrid($("rkPh"), PH.photos, true);
   box.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { box.dataset.t = b.dataset.rt; renderRank(); });
+  $("rkHere").onclick = rkHere;
 }
 $("chohBody").innerHTML = chohHTML();
 renderRank();
@@ -1432,7 +1450,16 @@ initStore().then(s => { store = s; refreshMine(); });
 .pop details.more>summary{font-size:12.5px;color:var(--me);padding:6px 0;justify-content:flex-start}
 .pop details.more>summary::after{margin-left:2px;border-color:var(--me);width:6px;height:6px}
 .pop details.fold .mine{border-top:0;margin-top:0;padding-top:0}
-.pop .rk>b{display:inline}.pop .rk>small{display:inline;margin:0 0 0 6px}
+.pop .rk{border:0;border-radius:0;padding:0;margin:12px 0}
+.pop .rk .rk-b{margin-top:0}
+.pop .rk .rk-b button{padding:10px 6px;font-size:13.5px;white-space:nowrap}
+.pop .rk .rk-note{display:block;font-size:11.5px;color:var(--muted);margin-top:5px;text-align:center}
+.pop .rk.far .rk-b button{opacity:.45}
+.pop .rk .rk-msg:empty{display:none}
+.pop .rk.hl .rk-b button{box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 30%,transparent)}
+.rk-here{display:block;width:100%;font:inherit;font-weight:700;font-size:15px;border:0;border-radius:12px;padding:13px 12px;margin:12px 0 0;background:var(--ok);color:#fff;cursor:pointer}
+.rk-here:disabled{opacity:.6}
+#rkHereMsg:empty{display:none}
 .pop .gears{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.pop .gears::-webkit-scrollbar{display:none}.pop .gear{flex:none}
 .terr-t{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
 .terr-t span{font-size:12.5px;font-weight:700;border-radius:20px;padding:2px 10px;line-height:1.5}
